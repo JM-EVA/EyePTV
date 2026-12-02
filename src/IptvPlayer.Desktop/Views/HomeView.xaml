@@ -61,7 +61,7 @@
                             <Grid.RenderTransform>
                                 <ScaleTransform ScaleX="1" ScaleY="1"/>
                             </Grid.RenderTransform>
-                            <Border x:Name="Glow" CornerRadius="16" Background="Transparent" BorderThickness="2" BorderBrush="Transparent" Padding="6">
+                            <Border x:Name="Glow" CornerRadius="16" Background="Transparent" BorderThickness="2" BorderBrush="Transparent" Padding="8">
                                 <ContentPresenter/>
                             </Border>
                         </Grid>
@@ -100,7 +100,7 @@
                     ContextMenu="{StaticResource CardMenu}" ContextMenuService.IsEnabled="{Binding HasMenu}">
                 <Grid Width="170" Height="255">
                     <!-- Het masker moet dekkend zijn: zijn doorzichtigheid bepaalt hoe zichtbaar de inhoud is -->
-                    <Border x:Name="Mask" CornerRadius="14" Background="Black"/>
+                    <Border x:Name="Mask" CornerRadius="12" Background="Black"/>
                     <Grid>
                         <Grid.OpacityMask>
                             <VisualBrush Visual="{Binding ElementName=Mask}"/>
@@ -131,7 +131,7 @@
                                         <!-- Een opname heeft een zenderlogo, geen poster: niet bijsnijden -->
                                         <DataTrigger Binding="{Binding IsLandscape}" Value="True">
                                             <Setter Property="Stretch" Value="Uniform"/>
-                                            <Setter Property="Margin" Value="30,30,30,90"/>
+                                            <Setter Property="Margin" Value="32,32,32,92"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -146,26 +146,26 @@
                                 </LinearGradientBrush>
                             </Border.Background>
                             <StackPanel>
-                                <TextBlock Text="{Binding Badge}" Foreground="{StaticResource AccentBrush}" FontSize="9" FontWeight="Bold"/>
-                                <TextBlock Text="{Binding Title}" Foreground="White" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontWeight="Bold" FontSize="17"
+                                <TextBlock Text="{Binding Badge}" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Title}" Foreground="White" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontWeight="SemiBold" FontSize="16"
                                            TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                <TextBlock Text="{Binding Subtitle}" Foreground="#B8B8B8" FontSize="11" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Subtitle}" Foreground="#B8B8B8" FontSize="11" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Border>
                         <ProgressBar VerticalAlignment="Bottom" Height="4" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
                                      Visibility="{Binding HasProgress, Converter={StaticResource BoolToVis}}"/>
-                        <Button Style="{StaticResource CardMenuButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6"
+                        <Button Style="{StaticResource CardMenuButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
                                 Click="CardMenu_Click" ToolTip="Meer opties" AutomationProperties.Name="Meer opties"
                                 Visibility="{Binding HasMenu, Converter={StaticResource BoolToVis}}"/>
                     </Grid>
-                    <Border CornerRadius="14" BorderThickness="1" BorderBrush="{StaticResource GlassBorderBrush}" IsHitTestVisible="False"/>
+                    <Border CornerRadius="12" BorderThickness="1" BorderBrush="{StaticResource GlassBorderBrush}" IsHitTestVisible="False"/>
                 </Grid>
             </Button>
         </DataTemplate>
 
         <!-- Liggende kaart (zenders en opnames) -->
         <DataTemplate x:Key="WideCard">
-            <Button Style="{StaticResource CardButton}" Command="{Binding OpenCommand}" Margin="0,0,10,0"
+            <Button Style="{StaticResource CardButton}" Command="{Binding OpenCommand}" Margin="0,0,12,0"
                     MouseEnter="LiveCard_MouseEnter" MouseLeave="LiveCard_MouseLeave"
                     ContextMenu="{StaticResource CardMenu}" ContextMenuService.IsEnabled="{Binding HasMenu}">
                 <StackPanel Width="250">
@@ -182,29 +182,29 @@
                             </Grid.Background>
                             <!-- Zonder beeld van de uitzending: het logo midden op de kaart -->
                             <Image Source="{Binding ImageUrl, Converter={StaticResource UrlToImage}, ConverterParameter=200, IsAsync=True}"
-                                   Stretch="Uniform" Margin="56,26"
+                                   Stretch="Uniform" Margin="56,28"
                                    Visibility="{Binding HasPreview, Converter={StaticResource InverseBoolToVis}}"/>
                             <!-- Met beeld van de uitzending: dat vult de kaart, het logo staat klein in de hoek -->
                             <Image Source="{Binding PreviewPath, Converter={StaticResource PreviewImage}}" Stretch="UniformToFill"
                                    Visibility="{Binding HasPreview, Converter={StaticResource BoolToVis}}"/>
                             <!-- Live meekijken (zonder geluid) zolang je de kaart aanwijst -->
                             <Image x:Name="LiveFrame" Stretch="UniformToFill" Visibility="Collapsed" IsHitTestVisible="False"/>
-                            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8,8,8,12" Padding="5" CornerRadius="8"
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8,8,8,12" Padding="4" CornerRadius="8"
                                     Background="#B0000000" Visibility="{Binding HasPreview, Converter={StaticResource BoolToVis}}">
                                 <Image Source="{Binding ImageUrl, Converter={StaticResource UrlToImage}, ConverterParameter=96, IsAsync=True}"
                                        Width="30" Height="30" Stretch="Uniform"/>
                             </Border>
-                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Padding="7,2" CornerRadius="6" Background="#B0000000">
-                                <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="Bold"/>
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Padding="8,2" CornerRadius="4" Background="#B0000000">
+                                <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold"/>
                             </Border>
                             <ProgressBar VerticalAlignment="Bottom" Height="4" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
                                          Visibility="{Binding HasProgress, Converter={StaticResource BoolToVis}}"/>
-                            <Button Style="{StaticResource CardMenuButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6"
+                            <Button Style="{StaticResource CardMenuButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
                                     Click="CardMenu_Click" ToolTip="Meer opties" AutomationProperties.Name="Meer opties"
                                     Visibility="{Binding HasMenu, Converter={StaticResource BoolToVis}}"/>
                         </Grid>
                     </Border>
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="2,10,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="2,12,0,0" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource DimText}" FontSize="12" Margin="2,2,0,0"/>
                 </StackPanel>
             </Button>
@@ -214,15 +214,15 @@
         <Style x:Key="ShelfTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="20"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="6,26,0,6"/>
+            <Setter Property="Margin" Value="8,28,0,8"/>
         </Style>
     </UserControl.Resources>
 
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="30,14,30,40">
+        <StackPanel Margin="32,16,32,40">
 
             <!-- Bovenaan: het laatste dat je bekeek (groot) met de rest van "verder kijken" ernaast; anders een welkom -->
-            <TextBlock Style="{StaticResource ShelfTitle}" Margin="6,10,0,6">
+            <TextBlock Style="{StaticResource ShelfTitle}" Margin="8,12,0,8">
                 <TextBlock.Text>
                     <Binding Path="Greeting"/>
                 </TextBlock.Text>
@@ -233,8 +233,8 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Grid Grid.Column="0" Margin="6">
-                    <Border x:Name="HeroMask" CornerRadius="20" Background="Black"/>
+                <Grid Grid.Column="0" Margin="8">
+                    <Border x:Name="HeroMask" CornerRadius="16" Background="Black"/>
                     <Grid>
                         <Grid.OpacityMask>
                             <VisualBrush Visual="{Binding ElementName=HeroMask}"/>
@@ -259,38 +259,38 @@
                         </Rectangle>
 
                         <!-- Met "verder kijken" -->
-                        <Grid Margin="38,30" Visibility="{Binding HasHero, Converter={StaticResource BoolToVis}}">
+                        <Grid Margin="40,32" Visibility="{Binding HasHero, Converter={StaticResource BoolToVis}}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" VerticalAlignment="Center" MaxWidth="620" HorizontalAlignment="Left">
-                                <TextBlock Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="Bold">
+                                <TextBlock Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold">
                                     <Run Text="VERDER KIJKEN  ·  "/><Run Text="{Binding Hero.Badge, Mode=OneWay}"/>
                                 </TextBlock>
-                                <TextBlock Text="{Binding Hero.Title}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="44" FontWeight="Bold"
+                                <TextBlock Text="{Binding Hero.Title}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="44" FontWeight="SemiBold"
                                            TextWrapping="Wrap" MaxHeight="112" TextTrimming="CharacterEllipsis" Margin="0,8,0,0"/>
-                                <TextBlock Text="{Binding Hero.Subtitle}" Foreground="#C4C4C4" FontSize="14" Margin="0,6,0,14" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Hero.Subtitle}" Foreground="#C4C4C4" FontSize="14" Margin="0,8,0,16" TextTrimming="CharacterEllipsis"/>
                                 <ProgressBar Height="4" Width="320" HorizontalAlignment="Left" Minimum="0" Maximum="1"
-                                             Value="{Binding Hero.Progress, Mode=OneWay}" Margin="0,0,0,22"/>
+                                             Value="{Binding Hero.Progress, Mode=OneWay}" Margin="0,0,0,24"/>
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Style="{StaticResource PrimaryButton}" Padding="24,10" FontSize="14" Command="{Binding Hero.OpenCommand}">
+                                    <Button Style="{StaticResource PrimaryButton}" Padding="24,12" FontSize="14" Command="{Binding Hero.OpenCommand}">
                                         <StackPanel Orientation="Horizontal">
-                                            <Viewbox Width="14" Height="14" Margin="0,0,9,0">
+                                            <Viewbox Width="14" Height="14" Margin="0,0,8,0">
                                                 <Canvas Width="24" Height="24"><Path Data="{StaticResource PlayIcon}" Fill="#111111"/></Canvas>
                                             </Viewbox>
                                             <TextBlock Text="Hervatten"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button Margin="10,0,0,0" Padding="18,10" FontSize="14" Content="Meer opties" Background="#33000000" BorderBrush="#33FFFFFF"
+                                    <Button Margin="12,0,0,0" Padding="20,12" FontSize="14" Content="Meer opties" Background="#33000000" BorderBrush="#33FFFFFF"
                                             Tag="{Binding Hero}" Click="CardMenu_Click" ToolTip="Markeren als bekeken of verwijderen uit Verder kijken"
                                             Visibility="{Binding Hero.HasMenu, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
                             </StackPanel>
 
-                            <Grid Grid.Column="1" Width="187" Height="280" Margin="30,0,6,0" VerticalAlignment="Center">
-                                <Border x:Name="HeroPosterMask" CornerRadius="14" Background="Black"/>
+                            <Grid Grid.Column="1" Width="187" Height="280" Margin="32,0,8,0" VerticalAlignment="Center">
+                                <Border x:Name="HeroPosterMask" CornerRadius="12" Background="Black"/>
                                 <Image Source="{Binding Hero.ImageUrl, Converter={StaticResource UrlToImage}, ConverterParameter=400, IsAsync=True}" Stretch="UniformToFill">
                                     <Image.OpacityMask>
                                         <VisualBrush Visual="{Binding ElementName=HeroPosterMask}"/>
@@ -300,36 +300,36 @@
                         </Grid>
 
                         <!-- Zonder: een welkom -->
-                        <Grid Margin="38,30" Visibility="{Binding HasHero, Converter={StaticResource InverseBoolToVis}}">
+                        <Grid Margin="40,32" Visibility="{Binding HasHero, Converter={StaticResource InverseBoolToVis}}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" MaxWidth="620" HorizontalAlignment="Left">
-                                <TextBlock Text="EYEPTV" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="Bold"/>
-                                <TextBlock Text="Wat wil je kijken?" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="44" FontWeight="Bold" Margin="0,8,0,0"/>
-                                <TextBlock Foreground="#C4C4C4" FontSize="14" TextWrapping="Wrap" Margin="0,6,0,22"
+                                <TextBlock Text="EYEPTV" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                                <TextBlock Text="Wat wil je kijken?" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="44" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                                <TextBlock Foreground="#C4C4C4" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,24"
                                            Text="Wat je half bekijkt, staat hier straks klaar om verder te kijken."/>
-                                <TextBlock FontSize="13" TextWrapping="Wrap" Margin="0,-10,0,22"
+                                <TextBlock FontSize="13" TextWrapping="Wrap" Margin="0,-12,0,24"
                                            Foreground="#E5A04B" Visibility="{Binding IsEmptyLibrary, Converter={StaticResource BoolToVis}}"
                                            Text="Je lijst is nog leeg. Ga naar 'Beheer' om een bron toe te voegen en je zenders, films en series te kiezen."/>
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Style="{StaticResource PrimaryButton}" Padding="24,10" FontSize="14" Command="{Binding LiveCommand}">
+                                    <Button Style="{StaticResource PrimaryButton}" Padding="24,12" FontSize="14" Command="{Binding LiveCommand}">
                                         <StackPanel Orientation="Horizontal">
-                                            <Viewbox Width="14" Height="14" Margin="0,0,9,0">
+                                            <Viewbox Width="14" Height="14" Margin="0,0,8,0">
                                                 <Canvas Width="24" Height="24"><Path Data="{StaticResource PlayIcon}" Fill="#111111"/></Canvas>
                                             </Viewbox>
                                             <TextBlock Text="Kanalen"/>
                                         </StackPanel>
                                     </Button>
-                                    <Button Margin="10,0,0,0" Padding="18,10" FontSize="14" Content="Tv-gids" Background="#33000000" BorderBrush="#33FFFFFF"
+                                    <Button Margin="12,0,0,0" Padding="20,12" FontSize="14" Content="Tv-gids" Background="#33000000" BorderBrush="#33FFFFFF"
                                             Command="{Binding GuideCommand}"/>
                                 </StackPanel>
                             </StackPanel>
-                            <Image Grid.Column="1" Source="{StaticResource LogoImage}" Width="132" Height="132" Margin="30,0,40,0" VerticalAlignment="Center"/>
+                            <Image Grid.Column="1" Source="{StaticResource LogoImage}" Width="132" Height="132" Margin="32,0,40,0" VerticalAlignment="Center"/>
                         </Grid>
                     </Grid>
-                    <Border CornerRadius="20" BorderThickness="1" BorderBrush="{StaticResource GlassBorderBrush}" IsHitTestVisible="False"/>
+                    <Border CornerRadius="16" BorderThickness="1" BorderBrush="{StaticResource GlassBorderBrush}" IsHitTestVisible="False"/>
                 </Grid>
 
                 <!-- De rest van "verder kijken": hoge posters naast het grote vlak -->
@@ -353,9 +353,9 @@
 
             <!-- Films -->
             <StackPanel Visibility="{Binding HasMovies, Converter={StaticResource BoolToVis}}">
-                <StackPanel Orientation="Horizontal" Margin="6,26,0,6">
+                <StackPanel Orientation="Horizontal" Margin="8,28,0,8">
                     <TextBlock Text="Films" Style="{StaticResource ShelfTitle}" Margin="0" VerticalAlignment="Center"/>
-                    <Button Style="{StaticResource PillButton}" Content="Alles  ›" Command="{Binding MoviesCommand}" Margin="14,0,0,0" Padding="12,4" FontSize="12"/>
+                    <Button Style="{StaticResource PillButton}" Content="Alles  ›" Command="{Binding MoviesCommand}" Margin="16,0,0,0" Padding="12,4" FontSize="12"/>
                 </StackPanel>
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="Shelf_PreviewMouseWheel">
                     <ItemsControl ItemsSource="{Binding MovieItems}" ItemTemplate="{StaticResource PosterCard}">
@@ -368,9 +368,9 @@
 
             <!-- Series -->
             <StackPanel Visibility="{Binding HasSeries, Converter={StaticResource BoolToVis}}">
-                <StackPanel Orientation="Horizontal" Margin="6,26,0,6">
+                <StackPanel Orientation="Horizontal" Margin="8,28,0,8">
                     <TextBlock Text="Series" Style="{StaticResource ShelfTitle}" Margin="0" VerticalAlignment="Center"/>
-                    <Button Style="{StaticResource PillButton}" Content="Alles  ›" Command="{Binding SeriesCommand}" Margin="14,0,0,0" Padding="12,4" FontSize="12"/>
+                    <Button Style="{StaticResource PillButton}" Content="Alles  ›" Command="{Binding SeriesCommand}" Margin="16,0,0,0" Padding="12,4" FontSize="12"/>
                 </StackPanel>
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="Shelf_PreviewMouseWheel">
                     <ItemsControl ItemsSource="{Binding SeriesItems}" ItemTemplate="{StaticResource PosterCard}">

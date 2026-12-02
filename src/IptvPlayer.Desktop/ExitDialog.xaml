@@ -8,7 +8,7 @@
         Background="{StaticResource PanelBrush}" Foreground="{StaticResource TextBrush}"
         Icon="Assets/app.ico">
 
-    <Grid Margin="26,24,26,22">
+    <Grid Margin="28,24,28,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -17,17 +17,17 @@
 
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
             <Ellipse DockPanel.Dock="Left" Width="14" Height="14" Fill="#E5534B" Margin="0,2,12,0" VerticalAlignment="Center"/>
-            <TextBlock Text="Er zijn nog opnames" FontSize="18" FontWeight="SemiBold"/>
+            <TextBlock Text="Er zijn nog opnames" FontSize="20" FontWeight="SemiBold"/>
         </DockPanel>
 
-        <TextBlock Grid.Row="1" x:Name="MessageText" TextWrapping="Wrap" Foreground="{StaticResource DimBrush}" LineHeight="20" Margin="0,0,0,22"/>
+        <TextBlock Grid.Row="1" x:Name="MessageText" TextWrapping="Wrap" Foreground="{StaticResource DimBrush}" LineHeight="20" Margin="0,0,0,24"/>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="QuitButton" Content="Afsluiten" Padding="18,9" Margin="0,0,10,0" Click="Quit_Click"
+            <Button x:Name="QuitButton" Content="Afsluiten" Padding="20,8" Margin="0,0,12,0" Click="Quit_Click"
                     ToolTip="De app afsluiten: lopende opnames stoppen en geplande opnames worden niet uitgevoerd"/>
-            <Button x:Name="MinimizeButton" Content="Minimaliseren" Style="{StaticResource AccentButton}" Padding="18,9" Margin="0,0,10,0"
+            <Button x:Name="MinimizeButton" Content="Minimaliseren" Style="{StaticResource AccentButton}" Padding="20,8" Margin="0,0,12,0"
                     IsDefault="True" Click="Minimize_Click" ToolTip="Het venster minimaliseren; het opnemen gaat gewoon door"/>
-            <Button x:Name="StayButton" Content="Annuleren" Padding="18,9" IsCancel="True" Click="Stay_Click"/>
+            <Button x:Name="StayButton" Content="Annuleren" Padding="20,8" IsCancel="True" Click="Stay_Click"/>
         </StackPanel>
     </Grid>
 </Window>

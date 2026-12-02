@@ -89,11 +89,14 @@ public sealed class PipWindow : Window
             try { DragMove(); } catch (InvalidOperationException) { }
         };
 
-        var mute = new System.Windows.Controls.Primitives.ToggleButton { Content = "🔇", ToolTip = "Dempen", Width = 32, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+        var mute = new System.Windows.Controls.Primitives.ToggleButton { ToolTip = "Dempen", Width = 32, Height = 28, Margin = new Thickness(0, 0, 8, 0) };
+        var slash = Icon("M4,4 L20,20");
+        mute.Content = new Grid { Children = { Icon("M3,9 L7,9 L12,5 L12,19 L7,15 L3,15 Z M15.5,8.5 C17,10 17,14 15.5,15.5"), slash } };
+        slash.SetBinding(UIElement.VisibilityProperty, new System.Windows.Data.Binding(nameof(ChannelsViewModel.IsMuted)) { Converter = new BooleanToVisibilityConverter() });
         mute.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new System.Windows.Data.Binding(nameof(ChannelsViewModel.IsMuted)));
         var volume = new Slider { Minimum = 0, Maximum = 100, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Volume" };
         volume.SetBinding(System.Windows.Controls.Primitives.RangeBase.ValueProperty, new System.Windows.Data.Binding(nameof(ChannelsViewModel.Volume)));
-        var back = new Button { Content = "⤢", ToolTip = "Terug naar de app", Width = 32, Height = 28, Margin = new Thickness(8, 0, 0, 0) };
+        var back = new Button { Content = Icon("M14,3 L21,3 L21,10 M21,3 L13,11 M10,21 L3,21 L3,14 M3,21 L11,13"), ToolTip = "Terug naar de app", Width = 32, Height = 28, Margin = new Thickness(8, 0, 0, 0) };
         back.Click += (_, _) => Close();
 
         var bar = new DockPanel { LastChildFill = true, Margin = new Thickness(8, 6, 8, 6) };
@@ -115,6 +118,19 @@ public sealed class PipWindow : Window
         root.MouseLeave += (_, _) => panel.Visibility = Visibility.Collapsed;
         return root;
     }
+
+    /// <summary>Lijnpictogram (24x24 raster) in de stijl van de rest van de app.</summary>
+    private static Viewbox Icon(string data) => new()
+    {
+        Width = 16,
+        Height = 16,
+        Child = new Canvas
+        {
+            Width = 24,
+            Height = 24,
+            Children = { new System.Windows.Shapes.Path { Data = Geometry.Parse(data), Stroke = Brushes.White, StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round } }
+        }
+    };
 
     private void UpdateTitle() => Title = _vm.Current?.Name ?? "EyePTV";
 

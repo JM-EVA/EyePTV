@@ -3,11 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="EyePTV.Mobile.App">
     <Application.Resources>
-        <Color x:Key="Bg">#0E0E10</Color>
-        <Color x:Key="Surface">#1B1B20</Color>
-        <Color x:Key="Surface2">#26262D</Color>
+        <Color x:Key="Bg">#09090B</Color>
+        <Color x:Key="Surface">#1C1C1D</Color>
+        <Color x:Key="Surface2">#262627</Color>
         <Color x:Key="Accent">#E5132D</Color>
-        <Color x:Key="Dim">#9A9AA5</Color>
+        <Color x:Key="Dim">#9B9B9B</Color>
+        <SolidColorBrush x:Key="DimBrush" Color="{StaticResource Dim}"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource Accent}"/>
 
         <Style TargetType="Label">
             <Setter Property="TextColor" Value="White"/>

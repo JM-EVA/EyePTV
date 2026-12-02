@@ -26,12 +26,12 @@
 
         <!-- Poster van een film of serie op het bladerscherm: titel over het beeld, glasrand, zachte zoom bij aanwijzen -->
         <DataTemplate x:Key="TitlePoster">
-            <Button Command="{Binding PlayCommand}" Margin="6" Cursor="Hand" ToolTip="{Binding Name}" FocusVisualStyle="{x:Null}">
+            <Button Command="{Binding PlayCommand}" Margin="8" Cursor="Hand" ToolTip="{Binding Name}" FocusVisualStyle="{x:Null}">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Grid x:Name="Root" Width="170" Height="255" RenderTransformOrigin="0.5,0.5">
                             <Grid.RenderTransform><ScaleTransform x:Name="Sc"/></Grid.RenderTransform>
-                            <Border x:Name="Mask" CornerRadius="14" Background="Black"/>
+                            <Border x:Name="Mask" CornerRadius="12" Background="Black"/>
                             <Grid>
                                 <Grid.OpacityMask>
                                     <VisualBrush Visual="{Binding ElementName=Mask}"/>
@@ -60,13 +60,13 @@
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding KindLabel}" Foreground="{StaticResource AccentBrush}" FontSize="9" FontWeight="Bold"/>
-                                        <TextBlock Text="{Binding Name}" Foreground="White" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontWeight="Bold" FontSize="17"
+                                        <TextBlock Text="{Binding KindLabel}" Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Name}" Foreground="White" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontWeight="SemiBold" FontSize="16"
                                                    TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>
-                            <Border x:Name="Edge" CornerRadius="14" BorderThickness="1" BorderBrush="{StaticResource GlassBorderBrush}"/>
+                            <Border x:Name="Edge" CornerRadius="12" BorderThickness="1" BorderBrush="{StaticResource GlassBorderBrush}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -114,13 +114,13 @@
                 <StackPanel Grid.Row="0" Visibility="{Binding ShowList, Converter={StaticResource BoolToVis}}">
                     <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Zoek in je lijst"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,6">
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
                         <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding FavoritesOnly}"
                                       ToolTip="Alleen favorieten tonen"/>
                         <TextBlock Text="Alleen favorieten" VerticalAlignment="Center" Margin="4,0,0,0"
                                    Style="{StaticResource DimText}"/>
                     </StackPanel>
-                    <CheckBox Content="Nieuwste eerst" IsChecked="{Binding SortNewest}" Margin="0,0,0,6"
+                    <CheckBox Content="Nieuwste eerst" IsChecked="{Binding SortNewest}" Margin="0,0,0,8"
                               ToolTip="Meest recent toegevoegd bovenaan"
                               Visibility="{Binding CanSortNewest, Converter={StaticResource BoolToVis}}"/>
 
@@ -192,13 +192,13 @@
                                                    FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center"
                                                    Visibility="{Binding HasCatchup, Converter={StaticResource BoolToVis}}"/>
                                         <Button ToolTip="Downloaden om later (ook zonder internet) te kijken"
-                                                Command="{Binding DownloadCommand}" Padding="8,5" Margin="8,0,0,0"
+                                                Command="{Binding DownloadCommand}" Padding="8,4" Margin="8,0,0,0"
                                                 Visibility="{Binding CanDownload, Converter={StaticResource BoolToVis}}"
                                                 AutomationProperties.Name="Downloaden">
                                             <Path Style="{StaticResource GlyphPath}" Data="{StaticResource IconDownload}"/>
                                         </Button>
                                         <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding IsFavorite}"
-                                                      ToolTip="Favoriet" Margin="6,0,0,0"/>
+                                                      ToolTip="Favoriet" Margin="8,0,0,0"/>
                                         <Button Style="{StaticResource PlayButton}" Command="{Binding PlayCommand}"
                                                 Margin="2,0,0,0"/>
                                     </StackPanel>
@@ -255,13 +255,13 @@
 
                     <DockPanel Grid.Row="0" Margin="0,0,0,8">
                         <Button DockPanel.Dock="Left" Content="← Terug" Command="{Binding CloseSeriesCommand}"
-                                Padding="10,5" Margin="0,0,10,0"/>
+                                Padding="12,4" Margin="0,0,12,0"/>
                         <Button DockPanel.Dock="Right" Command="{Binding DownloadSeasonCommand}"
-                                ToolTip="Alle afleveringen van dit seizoen downloaden" Padding="10,5" Margin="10,0,0,0"
+                                ToolTip="Alle afleveringen van dit seizoen downloaden" Padding="12,4" Margin="12,0,0,0"
                                 Visibility="{Binding CanDownloadSeason, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal">
                                 <Path Style="{StaticResource GlyphPath}" Data="{StaticResource IconDownload}"/>
-                                <TextBlock Text="Seizoen" Margin="7,0,0,0"/>
+                                <TextBlock Text="Seizoen" Margin="8,0,0,0"/>
                             </StackPanel>
                         </Button>
                         <TextBlock Text="{Binding SeriesTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
@@ -277,7 +277,7 @@
                                    Visibility="{Binding HasSeriesError, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
 
-                    <ListBox Grid.Row="2" Margin="0,0,0,6" ItemsSource="{Binding Seasons}"
+                    <ListBox Grid.Row="2" Margin="0,0,0,8" ItemsSource="{Binding Seasons}"
                              SelectedItem="{Binding SelectedSeason, Mode=TwoWay}"
                              ItemsPanel="{StaticResource WrapItems}"
                              ItemContainerStyle="{StaticResource PillItem}">
@@ -309,7 +309,7 @@
                                                     <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsPlaying}" Value="True">
-                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                            <Setter Property="FontWeight" Value="SemiBold"/>
                                                             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
@@ -372,7 +372,7 @@
                 </Grid.Background>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
                     <Image Source="{StaticResource LogoImage}" Width="96" Height="96" HorizontalAlignment="Center"/>
-                    <TextBlock Text="EyePTV" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,22,0,6"/>
+                    <TextBlock Text="EyePTV" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,24,0,8"/>
 
                     <!-- Nog niets gekozen -->
                     <StackPanel Visibility="{Binding ShowStartScreen, Converter={StaticResource BoolToVis}}">
@@ -380,7 +380,7 @@
                                    TextWrapping="Wrap" TextTrimming="None" TextAlignment="Center" FontSize="14"/>
                         <TextBlock Text="Tip: bij een zender met ↺ kun je programma's terugkijken vanuit de gids onderin."
                                    Style="{StaticResource DimText}" TextWrapping="Wrap" TextTrimming="None" TextAlignment="Center"
-                                   FontSize="12" Margin="0,14,0,0" Opacity="0.7"/>
+                                   FontSize="12" Margin="0,16,0,0" Opacity="0.7"/>
                     </StackPanel>
 
                     <!-- Er wordt gecast: het beeld staat op de tv -->
@@ -410,11 +410,11 @@
             </vlc:VideoView>
 
             <!-- Bediening -->
-            <Border Grid.Row="1" Background="{StaticResource PanelBrush}" Padding="16,12,16,6"
+            <Border Grid.Row="1" Background="{StaticResource PanelBrush}" Padding="16,12,16,8"
                     Visibility="{Binding ShowChrome, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <!-- Audiosporen en ondertitels: alleen bij films en afleveringen -->
-                    <StackPanel Margin="0,0,0,10" Visibility="{Binding ShowTrackRow, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Margin="0,0,0,12" Visibility="{Binding ShowTrackRow, Converter={StaticResource BoolToVis}}">
                         <DockPanel LastChildFill="False">
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"
                                         Visibility="{Binding HasAudioChoice, Converter={StaticResource BoolToVis}}" Margin="0,0,16,0">
@@ -435,20 +435,20 @@
                     </StackPanel>
 
                     <!-- Opnemen: alleen bij live-tv -->
-                    <DockPanel Margin="0,0,0,10" LastChildFill="False" Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}">
-                        <Button DockPanel.Dock="Left" Style="{StaticResource RecordButton}" Padding="14,5" Click="RecordMenuButton_Click"
+                    <DockPanel Margin="0,0,0,12" LastChildFill="False" Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}">
+                        <Button DockPanel.Dock="Left" Style="{StaticResource RecordButton}" Padding="16,4" Click="RecordMenuButton_Click"
                                 Visibility="{Binding ShowRecordButton, Converter={StaticResource BoolToVis}}"
                                 ToolTip="Opnemen: dit programma, een bepaalde tijd of tot je zelf stopt">
                             <TextBlock><Run Text="● Opnemen"/><Run Text="  ▾"/></TextBlock>
                         </Button>
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"
                                     Visibility="{Binding IsRecordingCurrent, Converter={StaticResource BoolToVis}}">
-                            <Button Style="{StaticResource RecordedButton}" Padding="14,5" Command="{Binding RecordCommand}" CommandParameter="stop"
-                                    Content="■ Opname stoppen"/>
-                            <TextBlock Text="{Binding RecordingText}" Foreground="#FF6B64" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                            <Button Style="{StaticResource RecordedButton}" Padding="16,4" Command="{Binding RecordCommand}" CommandParameter="stop"
+                                    Content="Opname stoppen"/>
+                            <TextBlock Text="{Binding RecordingText}" Foreground="#FF6B64" VerticalAlignment="Center" Margin="16,0,0,0"/>
                         </StackPanel>
                         <TextBlock DockPanel.Dock="Left" Text="● Er staat een opname gepland voor deze zender" Foreground="#FF6B64" FontSize="12"
-                                   VerticalAlignment="Center" Margin="14,0,0,0"
+                                   VerticalAlignment="Center" Margin="16,0,0,0"
                                    Visibility="{Binding HasPlannedRecording, Converter={StaticResource BoolToVis}}"/>
                     </DockPanel>
 
@@ -457,9 +457,9 @@
                                Visibility="{Binding ShowTransport, Converter={StaticResource BoolToVis}}">
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,12,0">
                             <Button Content="−15 s" Command="{Binding SeekBackCommand}" ToolTip="15 seconden terug (←)"
-                                    Padding="10,5" Margin="0,0,6,0" IsEnabled="{Binding CanSeek}"/>
+                                    Padding="12,4" Margin="0,0,8,0" IsEnabled="{Binding CanSeek}"/>
                             <!-- Staat de video stil, dan zie je een afspeelknop; speelt hij, dan een pauzeknop -->
-                            <Button Command="{Binding TogglePauseCommand}" Padding="14,5" Margin="0,0,6,0" MinWidth="44"
+                            <Button Command="{Binding TogglePauseCommand}" Padding="16,4" Margin="0,0,8,0" MinWidth="44"
                                     ToolTip="Pauze / verder (spatiebalk)">
                                 <Viewbox Width="14" Height="14">
                                     <Canvas Width="24" Height="24">
@@ -479,7 +479,7 @@
                                 </Viewbox>
                             </Button>
                             <Button Content="+15 s" Command="{Binding SeekForwardCommand}" ToolTip="15 seconden vooruit (→)"
-                                    Padding="10,5" IsEnabled="{Binding CanSeek}"/>
+                                    Padding="12,4" IsEnabled="{Binding CanSeek}"/>
                         </StackPanel>
                         <TextBlock DockPanel.Dock="Right" Text="{Binding PositionText}" VerticalAlignment="Center"
                                    Margin="12,0,0,0" MinWidth="110" TextAlignment="Right"/>
@@ -520,10 +520,10 @@
                                 </Viewbox>
                             </Button>
                             <Button x:Name="AlternativesButton" Style="{StaticResource SubtleButton}" Content="{Binding AlternativesText}"
-                                    ToolTip="Dezelfde zender via een andere stream" Click="Alternatives_Click" Margin="0,0,10,0"
+                                    ToolTip="Dezelfde zender via een andere stream" Click="Alternatives_Click" Margin="0,0,12,0"
                                     Visibility="{Binding HasAlternatives, Converter={StaticResource BoolToVis}}"/>
                             <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding IsMuted}"
-                                          ToolTip="Dempen" Margin="0,0,6,0"/>
+                                          ToolTip="Dempen" Margin="0,0,8,0"/>
                             <Slider Width="110" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center"/>
                         </StackPanel>
 
@@ -533,7 +533,7 @@
             </Border>
 
             <!-- Programma-informatie en gids -->
-            <Border Grid.Row="2" Background="{StaticResource PanelBrush}" Padding="16,6,16,12" Height="210"
+            <Border Grid.Row="2" Background="{StaticResource PanelBrush}" Padding="16,8,16,12" Height="210"
                     Visibility="{Binding ShowChrome, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -544,12 +544,12 @@
                     <StackPanel Grid.Column="0" Margin="0,0,16,0">
                         <DockPanel Visibility="{Binding IsReplay, Converter={StaticResource BoolToVis}}" Margin="0,0,0,4">
                             <Button DockPanel.Dock="Right" Content="Terug naar live" Command="{Binding BackToLiveCommand}"
-                                    Style="{StaticResource AccentButton}" Padding="10,4"/>
-                            <TextBlock Text="↺ TERUGKIJKEN" Foreground="{StaticResource AccentBrush}" FontWeight="Bold"
+                                    Style="{StaticResource AccentButton}" Padding="12,4"/>
+                            <TextBlock Text="Terugkijken" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
                                        FontSize="12" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <TextBlock Text="{Binding NowTitle}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding NowTime}" Style="{StaticResource DimText}" Margin="0,2,0,6"/>
+                        <TextBlock Text="{Binding NowTitle}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding NowTime}" Style="{StaticResource DimText}" Margin="0,2,0,8"/>
                         <!-- Bij films, afleveringen en terugkijken is de spoelbalk hierboven de voortgang: geen tweede balk -->
                         <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Height="4" Margin="0,0,0,8">
                             <ProgressBar.Style>
@@ -593,7 +593,7 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel ToolTip="{Binding Description}">
-                                        <Button DockPanel.Dock="Right" Command="{Binding RecordCommand}" Margin="6,0,0,0" Padding="9,0"
+                                        <Button DockPanel.Dock="Right" Command="{Binding RecordCommand}" Margin="8,0,0,0" Padding="8,0"
                                                 Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}"
                                                 ToolTip="Opnemen (begint iets eerder, loopt iets langer door)">
                                             <Button.Style>
@@ -611,11 +611,11 @@
                                             <TextBlock Text="●"/>
                                         </Button>
                                         <Button DockPanel.Dock="Right" Command="{Binding ReplayCommand}"
-                                                ToolTip="Dit programma vanaf het begin terugkijken" Padding="9,2" Margin="8,0,0,0"
+                                                ToolTip="Dit programma vanaf het begin terugkijken" Padding="8,2" Margin="8,0,0,0"
                                                 Foreground="{StaticResource AccentBrush}" FontSize="12"
                                                 Visibility="{Binding CanReplay, Converter={StaticResource BoolToVis}}">
                                             <StackPanel Orientation="Horizontal">
-                                                <Viewbox Width="12" Height="12" Margin="0,0,5,0">
+                                                <Viewbox Width="12" Height="12" Margin="0,0,4,0">
                                                     <Canvas Width="24" Height="24">
                                                         <Path Data="{StaticResource PlayIcon}" Fill="{StaticResource AccentBrush}"/>
                                                     </Canvas>
@@ -634,11 +634,11 @@
                                                             <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsNow}" Value="True">
-                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                            <Setter Property="FontWeight" Value="SemiBold"/>
                                                             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsReplaying}" Value="True">
-                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                            <Setter Property="FontWeight" Value="SemiBold"/>
                                                             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
@@ -663,7 +663,7 @@
             </Grid.RowDefinitions>
 
             <!-- Laag 1: kop -->
-            <DockPanel Grid.Row="0" Margin="36,22,36,6" Visibility="{Binding ShowBrowseGroups, Converter={StaticResource BoolToVis}}">
+            <DockPanel Grid.Row="0" Margin="36,24,36,8" Visibility="{Binding ShowBrowseGroups, Converter={StaticResource BoolToVis}}">
                 <TextBox DockPanel.Dock="Right" Width="280" VerticalAlignment="Center" ToolTip="Zoek in je lijst (Enter toont de resultaten)"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
                     <TextBox.InputBindings>
@@ -674,7 +674,7 @@
                           ToolTip="Meest recent toegevoegd bovenaan"/>
                 <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="Alles tonen" Command="{Binding OpenCategoryCommand}"
                         CommandParameter="Alle groepen" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding BrowseTitle}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="34" FontWeight="Bold"
+                <TextBlock Text="{Binding BrowseTitle}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="32" FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
             </DockPanel>
 
@@ -698,10 +698,10 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Margin="0,0,0,8">
-                            <StackPanel Orientation="Horizontal" Margin="12,18,0,4">
+                            <StackPanel Orientation="Horizontal" Margin="12,20,0,4">
                                 <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding CountText}" Style="{StaticResource DimText}" FontSize="12" Margin="12,3,0,0" VerticalAlignment="Center"/>
-                                <Button Style="{StaticResource PillButton}" Content="Alles  ›" Margin="14,0,0,0" Padding="12,4" FontSize="12"
+                                <TextBlock Text="{Binding CountText}" Style="{StaticResource DimText}" FontSize="12" Margin="12,4,0,0" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource PillButton}" Content="Alles  ›" Margin="16,0,0,0" Padding="12,4" FontSize="12"
                                         Command="{Binding DataContext.OpenCategoryCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                         CommandParameter="{Binding Group}"/>
                             </StackPanel>
@@ -721,18 +721,18 @@
                        VerticalAlignment="Top" Visibility="{Binding HasNoCategories, Converter={StaticResource BoolToVis}}"/>
 
             <!-- Laag 2: alle titels van de gekozen categorie -->
-            <DockPanel Grid.Row="0" Margin="36,22,36,6" Visibility="{Binding ShowBrowseTitles, Converter={StaticResource BoolToVis}}">
+            <DockPanel Grid.Row="0" Margin="36,24,36,8" Visibility="{Binding ShowBrowseTitles, Converter={StaticResource BoolToVis}}">
                 <TextBox DockPanel.Dock="Right" Width="280" VerticalAlignment="Center" ToolTip="Zoek in deze categorie"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
                 <CheckBox DockPanel.Dock="Right" Content="Nieuwste eerst" IsChecked="{Binding SortNewest}" Margin="0,0,16,0" VerticalAlignment="Center"
                           ToolTip="Meest recent toegevoegd bovenaan"/>
                 <Button DockPanel.Dock="Left" Style="{StaticResource PillButton}" Content="‹  Categorieën" Command="{Binding BrowseCommand}"
                         Margin="0,0,16,0" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding BrowseGroupTitle}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="34" FontWeight="Bold"
+                <TextBlock Text="{Binding BrowseGroupTitle}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="32" FontWeight="SemiBold"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="30,8,30,26"
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="32,8,32,28"
                           Visibility="{Binding ShowBrowseTitles, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <ItemsControl ItemsSource="{Binding BrowseTitles}" ItemsPanel="{StaticResource WrapItems}" ItemTemplate="{StaticResource TitlePoster}"/>

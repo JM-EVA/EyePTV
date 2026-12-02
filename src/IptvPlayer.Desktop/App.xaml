@@ -28,55 +28,13 @@
         <SolidColorBrush x:Key="LineBrush" Color="{StaticResource LineColor}"/>
         <SolidColorBrush x:Key="StarBrush" Color="{StaticResource StarColor}"/>
 
-        <!-- Glas: vlakken zijn doorschijnend wit over een donkere achtergrond met zachte kleurvlekken.
-             Menu's en uitklaplijsten zweven boven willekeurige inhoud en blijven daarom dekkend (PopupBrush). -->
+        <!-- Vlakken: doorschijnend wit over een effen donkere achtergrond (geen kleurvlekken of verlopen). Menu's en uitklaplijsten zweven boven willekeurige inhoud en blijven daarom dekkend (PopupBrush). -->
         <SolidColorBrush x:Key="PopupBrush" Color="#1D1D22"/>
-        <LinearGradientBrush x:Key="GlassBrush" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#24FFFFFF" Offset="0"/>
-            <GradientStop Color="#0FFFFFFF" Offset="0.45"/>
-            <GradientStop Color="#0AFFFFFF" Offset="1"/>
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#66FFFFFF" Offset="0"/>
-            <GradientStop Color="#1AFFFFFF" Offset="0.4"/>
-            <GradientStop Color="#0DFFFFFF" Offset="0.75"/>
-            <GradientStop Color="#33FFFFFF" Offset="1"/>
-        </LinearGradientBrush>
-        <DrawingBrush x:Key="AmbientBrush" Stretch="Fill">
-            <DrawingBrush.Drawing>
-                <DrawingGroup>
-                    <DrawingGroup.ClipGeometry>
-                        <RectangleGeometry Rect="0,0,160,90"/>
-                    </DrawingGroup.ClipGeometry>
-                    <GeometryDrawing Brush="{StaticResource BgBrush}">
-                        <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,160,90"/></GeometryDrawing.Geometry>
-                    </GeometryDrawing>
-                    <GeometryDrawing>
-                        <GeometryDrawing.Brush>
-                            <RadialGradientBrush><GradientStop Color="#70E5132D" Offset="0"/><GradientStop Color="#00E5132D" Offset="1"/></RadialGradientBrush>
-                        </GeometryDrawing.Brush>
-                        <GeometryDrawing.Geometry><EllipseGeometry Center="26,8" RadiusX="70" RadiusY="52"/></GeometryDrawing.Geometry>
-                    </GeometryDrawing>
-                    <GeometryDrawing>
-                        <GeometryDrawing.Brush>
-                            <RadialGradientBrush><GradientStop Color="#5A2A55B8" Offset="0"/><GradientStop Color="#002A55B8" Offset="1"/></RadialGradientBrush>
-                        </GeometryDrawing.Brush>
-                        <GeometryDrawing.Geometry><EllipseGeometry Center="150,84" RadiusX="76" RadiusY="58"/></GeometryDrawing.Geometry>
-                    </GeometryDrawing>
-                    <GeometryDrawing>
-                        <GeometryDrawing.Brush>
-                            <RadialGradientBrush><GradientStop Color="#456A35B0" Offset="0"/><GradientStop Color="#006A35B0" Offset="1"/></RadialGradientBrush>
-                        </GeometryDrawing.Brush>
-                        <GeometryDrawing.Geometry><EllipseGeometry Center="4,92" RadiusX="56" RadiusY="44"/></GeometryDrawing.Geometry>
-                    </GeometryDrawing>
-                </DrawingGroup>
-            </DrawingBrush.Drawing>
-        </DrawingBrush>
+        <SolidColorBrush x:Key="GlassBrush" Color="#12FFFFFF"/>
+        <SolidColorBrush x:Key="GlassBorderBrush" Color="#1FFFFFFF"/>
+        <SolidColorBrush x:Key="AmbientBrush" Color="#09090B"/>
 
-        <LinearGradientBrush x:Key="LogoBrush" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#FF5A5F" Offset="0"/>
-            <GradientStop Color="#C2102A" Offset="1"/>
-        </LinearGradientBrush>
+        <SolidColorBrush x:Key="LogoBrush" Color="#E5132D"/>
 
         <!-- Logo: een oog met een play-knop als pupil (raster van 24x24; dezelfde vormen als het app-icoon) -->
         <DrawingImage x:Key="LogoImage">
@@ -100,7 +58,7 @@
                             <EllipseGeometry Center="12,12" RadiusX="4.9" RadiusY="4.9"/>
                         </GeometryDrawing.Geometry>
                     </GeometryDrawing>
-                    <GeometryDrawing Brush="#C2102A">
+                    <GeometryDrawing Brush="#E5132D">
                         <GeometryDrawing.Geometry>
                             <PathGeometry Figures="M10.6,9.6 L14.9,12 L10.6,14.4 Z"/>
                         </GeometryDrawing.Geometry>
@@ -180,7 +138,7 @@
             <Setter Property="Background" Value="{StaticResource Panel2Brush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Padding" Value="16,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
@@ -220,7 +178,7 @@
 
         <!-- Afgeronde knop in de vorm van een pil (filters, "Nu op TV"), zoals in de gids -->
         <Style x:Key="PillButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Padding" Value="16,7"/>
+            <Setter Property="Padding" Value="16,8"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -262,7 +220,7 @@
         <Style x:Key="NavSection" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#D0D0D0"/>
             <Setter Property="FontSize" Value="15"/>
-            <Setter Property="Margin" Value="22,18,0,8"/>
+            <Setter Property="Margin" Value="24,20,0,8"/>
         </Style>
 
         <!-- Menu-item: pictogram + tekst; Nav.Icon en Nav.IsActive worden per knop ingesteld -->
@@ -275,13 +233,13 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="10" Padding="14,10" Background="Transparent">
+                        <Border x:Name="Bd" CornerRadius="8" Padding="16,12" Background="Transparent">
                             <StackPanel Orientation="Horizontal">
                                 <Path x:Name="Ico" Width="19" Height="19" Stretch="Uniform" StrokeThickness="1.7"
                                       StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
                                       Data="{Binding Path=(svc:Nav.Icon), RelativeSource={RelativeSource TemplatedParent}}"/>
-                                <ContentPresenter Margin="13,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                                <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -313,7 +271,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Width="36" Height="36" CornerRadius="10" Background="Transparent">
+                        <Border x:Name="Bd" Width="36" Height="36" CornerRadius="8" Background="Transparent">
                             <Path x:Name="Ico" Width="20" Height="20" Stretch="Uniform" StrokeThickness="1.8"
                                   StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
@@ -343,7 +301,7 @@
             <Setter Property="Foreground" Value="#FF6B64"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="#80E5534B"/>
-            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="Padding" Value="12,4"/>
             <Setter Property="FontSize" Value="12"/>
         </Style>
 
@@ -432,7 +390,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="Transparent" Padding="6,4">
+                        <Border Background="Transparent" Padding="8,4">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -488,7 +446,7 @@
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Padding" Value="12,8"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
@@ -519,7 +477,7 @@
             <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Padding" Value="12,8"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
@@ -555,7 +513,7 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="5" BorderThickness="1.5"
+                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="4" BorderThickness="1.5"
                                     Background="{StaticResource Panel2Brush}" BorderBrush="{StaticResource DimBrush}"
                                     VerticalAlignment="Center">
                                 <Path x:Name="Tick" Data="M3.5,9 L7.5,13 L14.5,5" Stroke="White" StrokeThickness="2"
@@ -598,7 +556,7 @@
         </Style>
 
         <Style TargetType="ListBoxItem">
-            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Padding" Value="8,8"/>
             <Setter Property="Margin" Value="0,1"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -626,13 +584,13 @@
         <!-- Tabbladen als pillen (Zenders / Films / Series, dagen, seizoenen) -->
         <Style x:Key="PillItem" TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
-            <Setter Property="Margin" Value="0,0,6,6"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="{StaticResource Panel2Brush}" CornerRadius="14" Padding="10,4">
+                        <Border x:Name="Bd" Background="{StaticResource Panel2Brush}" CornerRadius="14" Padding="12,4">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -653,12 +611,12 @@
         <!-- Keuzelijsten (taal, audiospoor, ondertitels) -->
         <Style TargetType="ComboBoxItem">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -678,7 +636,7 @@
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="Background" Value="{StaticResource Panel2Brush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
-            <Setter Property="Padding" Value="10,6,30,6"/>
+            <Setter Property="Padding" Value="12,8,32,8"/>
             <Setter Property="MinHeight" Value="32"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -694,7 +652,7 @@
                                         <Border x:Name="Bd" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                                 BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                                 BorderThickness="1" CornerRadius="8">
-                                            <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                                            <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"
                                                   Data="M0,0 L4,4 L8,0" Stroke="{StaticResource DimBrush}" StrokeThickness="1.6"
                                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                                         </Border>
@@ -875,17 +833,14 @@
         <Style TargetType="ContextMenu">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="HasDropShadow" Value="True"/>
+            <Setter Property="HasDropShadow" Value="False"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContextMenu">
-                        <Border Margin="0,0,14,14" Background="{StaticResource PopupBrush}" BorderBrush="{StaticResource LineBrush}"
-                                BorderThickness="1" CornerRadius="12" Padding="6">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.55"/>
-                            </Border.Effect>
+                        <Border Background="{StaticResource PopupBrush}" BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="8">
                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
                         </Border>
                     </ControlTemplate>
@@ -900,7 +855,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="MenuItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="14,8" SnapsToDevicePixels="True">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="16,8" SnapsToDevicePixels="True">
                             <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -920,7 +875,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Separator">
-                        <Border Height="1" Margin="8,5" Background="{StaticResource LineBrush}"/>
+                        <Border Height="1" Margin="8,4" Background="{StaticResource LineBrush}"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -994,9 +949,9 @@
 
                                 <Grid x:Name="TitleBar" Grid.Row="0" Height="38" Background="Transparent"
                                       Visibility="{Binding Path=(svc:Chrome.HideTitleBar), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource InverseBoolToVis}}">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0" IsHitTestVisible="False">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0" IsHitTestVisible="False">
                                         <Image Source="{TemplateBinding Icon}" Width="16" Height="16"/>
-                                        <TextBlock Text="{TemplateBinding Title}" Margin="10,0,0,0" FontSize="12"
+                                        <TextBlock Text="{TemplateBinding Title}" Margin="12,0,0,0" FontSize="12"
                                                    Foreground="{StaticResource DimBrush}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -1043,7 +998,7 @@
             <Style.Triggers>
                 <!-- Een gemaximaliseerd venster steekt met een eigen vensterkop een paar pixels buiten het scherm -->
                 <Trigger Property="WindowState" Value="Maximized">
-                    <Setter Property="Padding" Value="7"/>
+                    <Setter Property="Padding" Value="8"/>
                 </Trigger>
                 <DataTrigger Binding="{Binding IsFullscreen}" Value="True">
                     <Setter Property="Padding" Value="0"/>

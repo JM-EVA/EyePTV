@@ -4,25 +4,25 @@
              Loaded="UserControl_Loaded">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="28,10,28,28" MaxWidth="820" HorizontalAlignment="Left">
+        <StackPanel Margin="28,12,28,28" MaxWidth="820" HorizontalAlignment="Left">
 
-            <DockPanel Margin="0,0,0,6">
+            <DockPanel Margin="0,0,0,8">
                 <Button DockPanel.Dock="Right" Content="Alles bijwerken" Command="{Binding SyncAllCommand}"
                         Visibility="{Binding HasSources, Converter={StaticResource BoolToVis}}"/>
-                <TextBlock Text="Bronnen" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="Bronnen" FontSize="20" FontWeight="SemiBold"/>
             </DockPanel>
             <TextBlock Style="{StaticResource DimText}" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,0,16"
                        Text="Een bron is je IPTV-provider. Je kiest per bron welke zenders in je persoonlijke lijst komen. Bij een update zie je alleen wat nieuw is en bepaal jij wat erbij mag."/>
 
-            <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,0,10"
+            <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,0,12"
                          Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
-            <TextBlock Text="{Binding StatusText}" Style="{StaticResource DimText}" Margin="0,0,0,10"/>
+            <TextBlock Text="{Binding StatusText}" Style="{StaticResource DimText}" Margin="0,0,0,12"/>
 
             <!-- Bestaande bronnen -->
             <ItemsControl ItemsSource="{Binding Rows}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="16,14" Margin="0,0,0,10">
+                        <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="16,16" Margin="0,0,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -80,7 +80,7 @@
             </ItemsControl>
 
             <!-- Bron toevoegen -->
-            <TextBlock Text="Bron toevoegen" FontSize="18" FontWeight="SemiBold" Margin="0,18,0,10"/>
+            <TextBlock Text="Bron toevoegen" FontSize="20" FontWeight="SemiBold" Margin="0,20,0,12"/>
             <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="16">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
@@ -89,27 +89,27 @@
                     </StackPanel>
 
                     <TextBlock Text="Naam (optioneel)" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
-                    <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+                    <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
 
                     <StackPanel Visibility="{Binding IsM3u, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="M3U-link" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
-                        <TextBox Text="{Binding NewM3uUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+                        <TextBox Text="{Binding NewM3uUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
                     </StackPanel>
 
                     <StackPanel Visibility="{Binding IsXtream, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Server (bijv. http://server.example:8080) of de volledige get.php-link" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
-                        <TextBox Text="{Binding NewServer, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+                        <TextBox Text="{Binding NewServer, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
                         <TextBlock Text="Gebruikersnaam" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
-                        <TextBox Text="{Binding NewUser, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+                        <TextBox Text="{Binding NewUser, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
                         <TextBlock Text="Wachtwoord" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
-                        <PasswordBox x:Name="PasswordInput" PasswordChanged="PasswordInput_PasswordChanged" Margin="0,0,0,10"/>
+                        <PasswordBox x:Name="PasswordInput" PasswordChanged="PasswordInput_PasswordChanged" Margin="0,0,0,12"/>
                     </StackPanel>
 
                     <TextBlock Text="Eigen TV-gids (XMLTV-link, optioneel)" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
-                    <TextBox Text="{Binding NewEpgUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14"/>
+                    <TextBox Text="{Binding NewEpgUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,16"/>
 
                     <Button Content="Toevoegen en zenders ophalen" Style="{StaticResource AccentButton}"
-                            HorizontalAlignment="Left" Padding="20,9"
+                            HorizontalAlignment="Left" Padding="20,8"
                             Command="{Binding AddSourceCommand}"/>
                 </StackPanel>
             </Border>

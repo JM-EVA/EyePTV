@@ -27,7 +27,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Box" Background="{StaticResource Panel2Brush}" BorderBrush="Transparent" BorderThickness="1"
-                                CornerRadius="5" Padding="8,6,8,6" ClipToBounds="True" Cursor="Hand">
+                                CornerRadius="4" Padding="8,8,8,8" ClipToBounds="True" Cursor="Hand">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -50,12 +50,12 @@
         <!-- Kijk nu / terugkijken / herinner mij / opnemen, voor een gekozen programma en voor zoekresultaten -->
         <DataTemplate x:Key="ProgrammeActions">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
-                <Button Content="Kijk nu" Style="{StaticResource AccentButton}" Padding="12,4" FontSize="12" Margin="0,0,6,0" Command="{Binding WatchCommand}"
+                <Button Content="Kijk nu" Style="{StaticResource AccentButton}" Padding="12,4" FontSize="12" Margin="0,0,8,0" Command="{Binding WatchCommand}"
                         Visibility="{Binding IsNow, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="↺ Terugkijken" Padding="10,4" FontSize="12" Margin="0,0,6,0" Command="{Binding ReplayCommand}"
+                <Button Content="↺ Terugkijken" Padding="12,4" FontSize="12" Margin="0,0,8,0" Command="{Binding ReplayCommand}"
                         Visibility="{Binding CanReplay, Converter={StaticResource BoolToVis}}"
                         ToolTip="Dit programma vanaf het begin terugkijken"/>
-                <Button Content="{Binding RemindText}" Padding="10,4" FontSize="12" Margin="0,0,6,0" Command="{Binding RemindCommand}"
+                <Button Content="{Binding RemindText}" Padding="12,4" FontSize="12" Margin="0,0,8,0" Command="{Binding RemindCommand}"
                         Visibility="{Binding CanRemind, Converter={StaticResource BoolToVis}}"
                         ToolTip="Een melding krijgen vlak voor het begin"/>
                 <Button Command="{Binding RecordCommand}" Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}"
@@ -79,7 +79,7 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Margin="22,20,22,14">
+    <Grid Margin="24,20,24,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -87,12 +87,12 @@
         </Grid.RowDefinitions>
 
         <!-- Kop: titel, zoeken, filters -->
-        <DockPanel Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock DockPanel.Dock="Left" Text="TV Gids" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="28" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,24,0"/>
-            <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding ShowReminders}" Content="Mijn herinneringen" Padding="12,6" Margin="10,0,0,0"/>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock DockPanel.Dock="Left" Text="TV Gids" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,24,0"/>
+            <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding ShowReminders}" Content="Mijn herinneringen" Padding="12,8" Margin="12,0,0,0"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
                 <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding FavoritesOnly}" ToolTip="Alleen favorieten tonen"/>
-                <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup, Mode=TwoWay}" MinWidth="170" Margin="6,0,0,0"
+                <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup, Mode=TwoWay}" MinWidth="170" Margin="8,0,0,0"
                           AutomationProperties.Name="Groep"/>
             </StackPanel>
             <TextBox Text="{Binding ProgrammeQuery, UpdateSourceTrigger=PropertyChanged}" MinWidth="200"
@@ -121,8 +121,8 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Style="{StaticResource PillButton}" Content="Nu op TV" FontWeight="SemiBold" Click="Now_Click" Margin="0,0,8,0"
                             ToolTip="Terug naar het programma van nu"/>
-                    <Button Style="{StaticResource PillButton}" Content="‹" Padding="14,7" Click="Back_Click" Margin="0,0,6,0" AutomationProperties.Name="Eerder"/>
-                    <Button Style="{StaticResource PillButton}" Content="›" Padding="14,7" Click="Forward_Click" AutomationProperties.Name="Later"/>
+                    <Button Style="{StaticResource PillButton}" Content="‹" Padding="16,8" Click="Back_Click" Margin="0,0,8,0" AutomationProperties.Name="Eerder"/>
+                    <Button Style="{StaticResource PillButton}" Content="›" Padding="16,8" Click="Forward_Click" AutomationProperties.Name="Later"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Button Style="{StaticResource PillButton}" Content="Ochtend" Tag="6" Click="Part_Click" Background="Transparent" Foreground="{StaticResource DimBrush}"/>
@@ -147,7 +147,7 @@
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                 <Rectangle Width="1" Height="18" Fill="{StaticResource DimBrush}"/>
-                                <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextBrush}" FontSize="13" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                                <TextBlock Text="{Binding Label}" Foreground="{StaticResource TextBrush}" FontSize="13" FontWeight="SemiBold" Margin="8,0,0,0"/>
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -162,14 +162,14 @@
                      PreviewMouseWheel="GridList_PreviewMouseWheel">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Grid Height="66" Margin="0,0,0,6">
+                        <Grid Height="66" Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="210"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
                             <DockPanel Grid.Column="0" Margin="0,0,8,0">
-                                <Border DockPanel.Dock="Left" Width="60" Height="60" Margin="0,0,10,0" CornerRadius="8" Background="White" Padding="7">
+                                <Border DockPanel.Dock="Left" Width="60" Height="60" Margin="0,0,12,0" CornerRadius="8" Background="White" Padding="8">
                                     <Image Stretch="Uniform" Source="{Binding Channel.LogoUrl, Converter={StaticResource UrlToImage}, IsAsync=True}"/>
                                 </Border>
                                 <TextBlock Text="{Binding Channel.Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -196,10 +196,10 @@
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding TimeText}" Style="{StaticResource DimText}" FontSize="11"/>
                                                         <DockPanel>
-                                                            <Path DockPanel.Dock="Left" Style="{StaticResource GlyphPath}" Width="12" Height="12" Margin="0,0,5,0" Stroke="{StaticResource AccentBrush}"
+                                                            <Path DockPanel.Dock="Left" Style="{StaticResource GlyphPath}" Width="12" Height="12" Margin="0,0,4,0" Stroke="{StaticResource AccentBrush}"
                                                                   Data="{StaticResource IconBell}"
                                                                   Visibility="{Binding IsReminded, Converter={StaticResource BoolToVis}}"/>
-                                                            <TextBlock Text="{Binding Title}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontWeight="Bold" FontSize="13"
+                                                            <TextBlock Text="{Binding Title}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontWeight="SemiBold" FontSize="13"
                                                                        TextTrimming="CharacterEllipsis"/>
                                                         </DockPanel>
                                                         <TextBlock Text="{Binding Description}" Style="{StaticResource DimText}" FontSize="11"/>
@@ -221,19 +221,19 @@
             <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" ClipToBounds="True" IsHitTestVisible="False">
                 <Canvas RenderTransform="{StaticResource GridShift}">
                     <Rectangle Canvas.Left="{Binding NowX}" Width="2" Height="4000" Fill="{StaticResource AccentBrush}" Opacity="0.85"/>
-                    <Border Canvas.Left="{Binding NowX}" Canvas.Top="3" Margin="-4,0,0,0" Background="{StaticResource AccentBrush}" CornerRadius="5" Padding="7,2">
-                        <TextBlock Text="{Binding NowText}" Foreground="White" FontWeight="Bold" FontSize="12"/>
+                    <Border Canvas.Left="{Binding NowX}" Canvas.Top="3" Margin="-4,0,0,0" Background="{StaticResource AccentBrush}" CornerRadius="4" Padding="8,2">
+                        <TextBlock Text="{Binding NowText}" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
                     </Border>
                 </Canvas>
             </Border>
 
             <ScrollBar x:Name="HScroll" Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Scroll="HScroll_Scroll" SmallChange="150"/>
 
-            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource DimText}" TextAlignment="Center" VerticalAlignment="Top" Margin="0,30"
+            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource DimText}" TextAlignment="Center" VerticalAlignment="Top" Margin="0,32"
                        Text="Geen zenders gevonden." Visibility="{Binding HasNoChannels, Converter={StaticResource BoolToVis}}"/>
 
             <!-- Details van het gekozen programma -->
-            <Border Grid.Row="4" Grid.ColumnSpan="2" Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="16,12" Margin="0,10,0,0"
+            <Border Grid.Row="4" Grid.ColumnSpan="2" Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="16,12" Margin="0,12,0,0"
                     Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
                 <DockPanel>
                     <ContentControl DockPanel.Dock="Right" Content="{Binding Selected}" ContentTemplate="{StaticResource ProgrammeActions}" Margin="16,0,0,0"/>
@@ -253,7 +253,7 @@
                      Background="Transparent" BorderThickness="0" VirtualizingPanel.IsVirtualizing="True">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,6">
+                        <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="16,12" Margin="0,0,0,8">
                             <DockPanel>
                                 <ContentControl DockPanel.Dock="Right" Content="{Binding Row}" ContentTemplate="{StaticResource ProgrammeActions}" Margin="12,0,0,0"/>
                                 <StackPanel>
@@ -269,7 +269,7 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <TextBlock Style="{StaticResource DimText}" TextAlignment="Center" VerticalAlignment="Top" Margin="0,30"
+            <TextBlock Style="{StaticResource DimText}" TextAlignment="Center" VerticalAlignment="Top" Margin="0,32"
                        Text="Geen programma's gevonden." Visibility="{Binding HasNoHits, Converter={StaticResource BoolToVis}}"/>
         </Grid>
 
@@ -279,7 +279,7 @@
                      Background="Transparent" BorderThickness="0">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,6">
+                        <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="16,12" Margin="0,0,0,8">
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="Verwijderen" Padding="12,4" FontSize="12" Command="{Binding RemoveCommand}"/>
                                 <StackPanel>
@@ -293,7 +293,7 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <TextBlock Style="{StaticResource DimText}" TextAlignment="Center" VerticalAlignment="Top" Margin="0,30" TextWrapping="Wrap" TextTrimming="None"
+            <TextBlock Style="{StaticResource DimText}" TextAlignment="Center" VerticalAlignment="Top" Margin="0,32" TextWrapping="Wrap" TextTrimming="None"
                        Text="Je hebt nog geen herinneringen. Kies in het rooster een programma dat nog moet beginnen en klik op Herinner mij."
                        Visibility="{Binding HasNoReminders, Converter={StaticResource BoolToVis}}"/>
         </Grid>

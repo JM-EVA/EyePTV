@@ -15,7 +15,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="28,24,28,6">
+        <StackPanel Grid.Row="0" Margin="28,24,28,8">
             <TextBlock Text="Beheer" FontSize="24" FontWeight="SemiBold"/>
             <TextBlock Style="{StaticResource DimText}" Margin="0,4,0,12"
                        Text="Je bronnen, opnames, downloads en voorkeuren op één plek."/>

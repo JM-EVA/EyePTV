@@ -11,14 +11,14 @@
         </Grid.RowDefinitions>
 
         <!-- Kop -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
             <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="SemiBold"/>
             <TextBlock Text="{Binding Subtitle}" Style="{StaticResource DimText}" TextWrapping="Wrap"
-                       TextTrimming="None" Margin="0,6,0,0"/>
+                       TextTrimming="None" Margin="0,8,0,0"/>
         </StackPanel>
 
         <!-- Gereedschap -->
-        <DockPanel Grid.Row="1" Margin="0,0,0,10" LastChildFill="True">
+        <DockPanel Grid.Row="1" Margin="0,0,0,12" LastChildFill="True">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <CheckBox Content="Alleen met terugkijken ↺" IsChecked="{Binding OnlyCatchup}" Margin="12,0,0,0"
                           ToolTip="Toon alleen zenders waarvan de provider een archief bewaart, zodat je programma's kunt terugkijken"
@@ -57,7 +57,7 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                        <Border Height="1" Background="{StaticResource LineBrush}" Margin="4,6"/>
+                        <Border Height="1" Background="{StaticResource LineBrush}" Margin="4,8"/>
                     </StackPanel>
 
                     <ListBox Grid.Row="1" ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup, Mode=TwoWay}">
@@ -84,10 +84,10 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Stretch">
-                                    <DockPanel Margin="6,0,0,0">
+                                    <DockPanel Margin="8,0,0,0">
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding Group}" Style="{StaticResource DimText}"
                                                    Margin="12,0,0,0" MaxWidth="220"/>
-                                        <Border DockPanel.Dock="Right" CornerRadius="10" Padding="8,1" Margin="12,0,0,0"
+                                        <Border DockPanel.Dock="Right" CornerRadius="8" Padding="8,1" Margin="12,0,0,0"
                                                 Background="{StaticResource SelectedBrush}" VerticalAlignment="Center"
                                                 ToolTip="Terugkijken mogelijk: de provider bewaart een archief van deze zender"
                                                 Visibility="{Binding HasCatchup, Converter={StaticResource BoolToVis}}">
@@ -103,7 +103,7 @@
                 </Border>
 
                 <!-- Zenders die de provider niet meer heeft (alleen bij een update) -->
-                <Border Grid.Row="1" Margin="0,12,0,0" Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="12,10"
+                <Border Grid.Row="1" Margin="0,12,0,0" Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="12,12"
                         MaxHeight="220"
                         Visibility="{Binding HasRemoved, Converter={StaticResource BoolToVis}}">
                     <Grid>
@@ -111,7 +111,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,0,0,6">
+                        <StackPanel Grid.Row="0" Margin="0,0,0,8">
                             <TextBlock Text="Niet meer bij je provider" FontWeight="SemiBold" Foreground="#E5A04B"/>
                             <TextBlock Style="{StaticResource DimText}" TextTrimming="None" TextWrapping="Wrap"
                                        Text="Deze items uit je lijst worden niet meer aangeboden. Vink aan om ze uit je lijst te halen."/>
@@ -129,14 +129,14 @@
         </Grid>
 
         <!-- Onderbalk -->
-        <DockPanel Grid.Row="3" Margin="0,14,0,0" LastChildFill="False">
+        <DockPanel Grid.Row="3" Margin="0,16,0,0" LastChildFill="False">
             <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                 <TextBlock Text="{Binding SummaryText}" FontSize="14"/>
                 <TextBlock Text="{Binding CatchupSummary}" Style="{StaticResource DimText}" FontSize="12" Margin="0,2,0,0"/>
             </StackPanel>
             <Button DockPanel.Dock="Right" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}"
-                    Style="{StaticResource AccentButton}" Padding="22,9"/>
-            <Button DockPanel.Dock="Right" Content="Annuleren" Command="{Binding CancelCommand}" Margin="0,0,10,0"/>
+                    Style="{StaticResource AccentButton}" Padding="24,8"/>
+            <Button DockPanel.Dock="Right" Content="Annuleren" Command="{Binding CancelCommand}" Margin="0,0,12,0"/>
         </DockPanel>
     </Grid>
 </UserControl>

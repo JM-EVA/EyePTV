@@ -30,7 +30,7 @@ public partial class App : Application
             // Liever een leesbare melding dan een app die direct sluit.
             MainPage = new ContentPage
             {
-                BackgroundColor = Color.FromArgb("#0E0E10"),
+                BackgroundColor = Color.FromArgb("#09090B"),
                 Content = new ScrollView
                 {
                     Padding = 24,

@@ -8,16 +8,16 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="28,10,28,28" MaxWidth="820" HorizontalAlignment="Left">
+        <StackPanel Margin="28,12,28,28" MaxWidth="820" HorizontalAlignment="Left">
 
-            <TextBlock Text="{Binding Status}" Style="{StaticResource DimText}" Margin="0,0,0,14"/>
+            <TextBlock Text="{Binding Status}" Style="{StaticResource DimText}" Margin="0,0,0,16"/>
 
             <!-- Opnemen: instellingen -->
-            <Border Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="18,16" Margin="0,0,0,14"
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="20,16" Margin="0,0,0,16"
                     Visibility="{Binding HasRecordings, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
-                    <TextBlock Text="Opnemen" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                    <TextBlock Style="{StaticResource DimText}" TextWrapping="Wrap" TextTrimming="None" FontSize="12" Margin="0,0,0,14"
+                    <TextBlock Text="Opnemen" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <TextBlock Style="{StaticResource DimText}" TextWrapping="Wrap" TextTrimming="None" FontSize="12" Margin="0,0,0,16"
                                Text="Neem een programma op via de Gids, of met de knop Opnemen bij een zender. Een opname loopt tot je stopt, tot een eindtijd, of zolang het programma in de EPG staat. De app moet openstaan om op te nemen. Veel providers staan maar 1 of 2 streams tegelijk toe; kijken en opnemen tegelijk kan dan mislukken."/>
 
                     <TextBlock Text="Opnames bewaren in" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
@@ -41,10 +41,10 @@
             </Border>
 
             <!-- Opnames beheren -->
-            <Border Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="18,16"
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="20,16"
                     Visibility="{Binding HasRecordings, Converter={StaticResource BoolToVis}}">
                 <StackPanel DataContext="{Binding Recordings}">
-                    <DockPanel Margin="0,0,0,10">
+                    <DockPanel Margin="0,0,0,12">
                         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Style="{StaticResource DimText}" VerticalAlignment="Center"/>
                         <TextBlock Text="Opnames" FontSize="16" FontWeight="SemiBold"/>
                     </DockPanel>
@@ -56,7 +56,7 @@
                     <ItemsControl ItemsSource="{Binding Rows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{StaticResource Panel2Brush}" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                                <Border Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="12,12" Margin="0,0,0,8">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -90,12 +90,12 @@
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="▶ Afspelen" Style="{StaticResource AccentButton}" Padding="12,5" Margin="0,0,8,0"
+                                            <Button Content="▶ Afspelen" Style="{StaticResource AccentButton}" Padding="12,4" Margin="0,0,8,0"
                                                     Command="{Binding PlayCommand}"
                                                     Visibility="{Binding CanPlay, Converter={StaticResource BoolToVis}}"/>
-                                            <Button Content="{Binding StopText}" Padding="12,5" Margin="0,0,8,0" Command="{Binding StopCommand}"
+                                            <Button Content="{Binding StopText}" Padding="12,4" Margin="0,0,8,0" Command="{Binding StopCommand}"
                                                     Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}"/>
-                                            <Button Content="Verwijderen" Padding="12,5" Command="{Binding DeleteCommand}"/>
+                                            <Button Content="Verwijderen" Padding="12,4" Command="{Binding DeleteCommand}"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>

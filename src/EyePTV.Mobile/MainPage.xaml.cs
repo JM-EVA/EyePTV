@@ -11,7 +11,7 @@ namespace EyePTV.Mobile;
 public partial class MainPage : ContentPage
 {
     private static readonly Color Active = Color.FromArgb("#E5132D");
-    private static readonly Color Inactive = Color.FromArgb("#9A9AA5");
+    private static readonly Color Inactive = Color.FromArgb("#9B9B9B");
 
     private readonly MainViewModel _vm;
     private readonly MobileDialogService _dialogs;

@@ -30,7 +30,7 @@
         <!-- Kleine grijze toelichting onder een menu-item dat (nog) leeg is -->
         <Style x:Key="NavHint" TargetType="TextBlock" BasedOn="{StaticResource DimText}">
             <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Margin" Value="22,-2,12,6"/>
+            <Setter Property="Margin" Value="24,-2,12,8"/>
             <Setter Property="Visibility" Value="Collapsed"/>
         </Style>
     </Window.Resources>
@@ -42,10 +42,10 @@
         </Grid.ColumnDefinitions>
 
         <!-- Menu links -->
-        <Border Grid.Column="0" Width="248" Margin="10,6,2,10" CornerRadius="18" Background="{StaticResource GlassBrush}"
+        <Border Grid.Column="0" Width="248" Margin="12,8,2,12" CornerRadius="16" Background="{StaticResource GlassBrush}"
                 BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1"
                 Visibility="{Binding ShowNav, Converter={StaticResource BoolToVis}}">
-            <Grid Margin="0,18,0,12">
+            <Grid Margin="0,20,0,12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -55,13 +55,13 @@
                 <StackPanel Grid.Row="0">
                     <StackPanel Orientation="Horizontal" Margin="20,0,12,16">
                         <Image Source="{StaticResource LogoImage}" Width="28" Height="28"/>
-                        <TextBlock Text="EyePTV" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="22" FontWeight="Bold"
-                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        <TextBlock Text="EyePTV" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                     </StackPanel>
 
                     <!-- Zoeken in je lijst: typen filtert, Enter opent de lijst -->
-                    <Grid Margin="14,0,14,0">
-                        <TextBox x:Name="NavSearch" Padding="32,8,10,8" Background="#14FFFFFF" BorderBrush="#1FFFFFFF"
+                    <Grid Margin="16,0,16,0">
+                        <TextBox x:Name="NavSearch" Padding="32,8,12,8" Background="#14FFFFFF" BorderBrush="#1FFFFFFF"
                                  Text="{Binding Channels.SearchText, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Zoek in je zenders, films en series (Enter toont de resultaten)" AutomationProperties.Name="Zoeken">
                             <TextBox.InputBindings>
@@ -69,9 +69,9 @@
                             </TextBox.InputBindings>
                         </TextBox>
                         <Path Data="{StaticResource IconSearch}" Stroke="{StaticResource DimBrush}" StrokeThickness="1.7" Width="15" Height="15" Stretch="Uniform"
-                              HorizontalAlignment="Left" VerticalAlignment="Center" Margin="11,0,0,0" IsHitTestVisible="False"
+                              HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                        <TextBlock Text="Zoeken…" Foreground="{StaticResource DimBrush}" VerticalAlignment="Center" Margin="34,0,0,0" IsHitTestVisible="False">
+                        <TextBlock Text="Zoeken…" Foreground="{StaticResource DimBrush}" VerticalAlignment="Center" Margin="36,0,0,0" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -107,7 +107,7 @@
                 </StackPanel>
 
                 <!-- Groepen van "Mijn zenders": direct onder het menu, zodat de lijst rechts de ruimte krijgt voor de namen -->
-                <Grid Grid.Row="1" Margin="8,18,8,0">
+                <Grid Grid.Row="1" Margin="8,20,8,0">
                     <Grid.Style>
                         <Style TargetType="Grid">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -127,7 +127,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Style="{StaticResource NavSection}" Text="Groepen" Margin="14,0,0,8"/>
+                    <TextBlock Grid.Row="0" Style="{StaticResource NavSection}" Text="Groepen" Margin="16,0,0,8"/>
                     <ListBox Grid.Row="1" ItemsSource="{Binding Channels.Groups}"
                              SelectedItem="{Binding Channels.SelectedGroup, Mode=TwoWay}">
                         <ListBox.ItemTemplate>
@@ -139,11 +139,11 @@
                 </Grid>
 
                 <StackPanel Grid.Row="2">
-                    <Border Background="#33C0392B" CornerRadius="8" Margin="14,0,14,10" Padding="10,6"
+                    <Border Background="#33C0392B" CornerRadius="8" Margin="16,0,16,12" Padding="12,8"
                             Visibility="{Binding HasActiveRecordings, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{Binding RecordingBadge}" Foreground="#FF6B64" FontSize="12" FontWeight="SemiBold"/>
                     </Border>
-                    <TextBlock Style="{StaticResource DimText}" TextWrapping="Wrap" Margin="22,0,16,0" FontSize="12"
+                    <TextBlock Style="{StaticResource DimText}" TextWrapping="Wrap" Margin="24,0,16,0" FontSize="12"
                                Text="F11: volledig scherm&#10;Esc: volledig scherm sluiten"/>
                 </StackPanel>
             </Grid>
@@ -156,21 +156,21 @@
             </Grid.RowDefinitions>
 
             <!-- Melding: er zijn nieuwe zenders om over te beslissen -->
-            <Border Grid.Row="0" Background="{StaticResource SelectedBrush}" Padding="16,10"
+            <Border Grid.Row="0" Background="{StaticResource SelectedBrush}" Padding="16,12"
                     Visibility="{Binding ShowBanner, Converter={StaticResource BoolToVis}}">
                 <DockPanel LastChildFill="True">
                     <Button DockPanel.Dock="Right" Content="Bekijken" Style="{StaticResource AccentButton}"
-                            Padding="14,5" Command="{Binding ReviewBannerCommand}"/>
+                            Padding="16,4" Command="{Binding ReviewBannerCommand}"/>
                     <TextBlock Text="{Binding BannerText}" VerticalAlignment="Center" Margin="0,0,12,0"/>
                 </DockPanel>
             </Border>
 
             <!-- Herinnering: een programma begint zo -->
-            <Border Grid.Row="0" Background="{StaticResource AccentBrush}" Padding="16,10" Panel.ZIndex="5"
+            <Border Grid.Row="0" Background="{StaticResource AccentBrush}" Padding="16,12" Panel.ZIndex="5"
                     Visibility="{Binding HasReminder, Converter={StaticResource BoolToVis}}">
                 <DockPanel LastChildFill="True">
-                    <Button DockPanel.Dock="Right" Content="Sluiten" Padding="14,5" Margin="8,0,0,0" Command="{Binding DismissReminderCommand}"/>
-                    <Button DockPanel.Dock="Right" Content="Nu kijken" Padding="14,5" Command="{Binding WatchReminderCommand}"/>
+                    <Button DockPanel.Dock="Right" Content="Sluiten" Padding="16,4" Margin="8,0,0,0" Command="{Binding DismissReminderCommand}"/>
+                    <Button DockPanel.Dock="Right" Content="Nu kijken" Padding="16,4" Command="{Binding WatchReminderCommand}"/>
                     <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Foreground="White" TextTrimming="CharacterEllipsis">
                         <Run Text="Herinnering: "/><Run Text="{Binding ReminderText, Mode=OneWay}" FontWeight="SemiBold"/>
                     </TextBlock>
@@ -195,44 +195,23 @@
                     <Grid.Triggers>
                         <EventTrigger RoutedEvent="FrameworkElement.Loaded">
                             <BeginStoryboard>
-                                <!-- Alle animaties duren samen precies 1,8 s, anders staat de boog elke ronde even stil -->
+                                <!-- Eén rustige beweging: de boog draait rond -->
                                 <Storyboard RepeatBehavior="Forever">
                                     <DoubleAnimation Storyboard.TargetName="SplashSpin" Storyboard.TargetProperty="Angle"
                                                      From="0" To="360" Duration="0:0:1.8"/>
-                                    <DoubleAnimation Storyboard.TargetName="SplashBreathX" Storyboard.TargetProperty="ScaleX"
-                                                     From="1" To="1.09" Duration="0:0:0.9" AutoReverse="True">
-                                        <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
-                                    </DoubleAnimation>
-                                    <DoubleAnimation Storyboard.TargetName="SplashBreathX" Storyboard.TargetProperty="ScaleY"
-                                                     From="1" To="1.09" Duration="0:0:0.9" AutoReverse="True">
-                                        <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
-                                    </DoubleAnimation>
-                                    <DoubleAnimation Storyboard.TargetName="SplashGlow" Storyboard.TargetProperty="Opacity"
-                                                     From="0.15" To="0.55" Duration="0:0:0.9" AutoReverse="True"/>
                                 </Storyboard>
                             </BeginStoryboard>
                         </EventTrigger>
                     </Grid.Triggers>
-
-                    <Ellipse x:Name="SplashGlow" Width="124" Height="124" Opacity="0.15">
-                        <Ellipse.Fill>
-                            <RadialGradientBrush>
-                                <GradientStop Color="#66E5132D" Offset="0.55"/>
-                                <GradientStop Color="#00E5132D" Offset="1"/>
-                            </RadialGradientBrush>
-                        </Ellipse.Fill>
-                    </Ellipse>
                     <Path Data="M80,6 A74,74 0 0 1 154,80" Stroke="{StaticResource AccentBrush}" StrokeThickness="3"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5">
                         <Path.RenderTransform><RotateTransform x:Name="SplashSpin"/></Path.RenderTransform>
                     </Path>
-                    <Image Source="{StaticResource LogoImage}" Width="96" Height="96" RenderTransformOrigin="0.5,0.5">
-                        <Image.RenderTransform><ScaleTransform x:Name="SplashBreathX"/></Image.RenderTransform>
-                    </Image>
+                    <Image Source="{StaticResource LogoImage}" Width="96" Height="96"/>
                 </Grid>
-                <TextBlock Text="EyePTV" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,18,0,14"/>
+                <TextBlock Text="EyePTV" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,20,0,16"/>
                 <ProgressBar IsIndeterminate="True" Width="180" Height="3"/>
-                <TextBlock Text="Je kanalen worden klaargezet…" Style="{StaticResource DimText}" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                <TextBlock Text="Je kanalen worden klaargezet…" Style="{StaticResource DimText}" HorizontalAlignment="Center" Margin="0,16,0,0"/>
             </StackPanel>
         </Grid>
     </Grid>

@@ -8,14 +8,14 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="28,10,28,28" MaxWidth="820" HorizontalAlignment="Left">
+        <StackPanel Margin="28,12,28,28" MaxWidth="820" HorizontalAlignment="Left">
 
             <!-- Instellingen -->
-            <Border Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="18,16" Margin="0,0,0,14"
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="20,16" Margin="0,0,0,16"
                     Visibility="{Binding HasDownloads, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
-                    <TextBlock Text="Downloaden" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                    <TextBlock Style="{StaticResource DimText}" TextWrapping="Wrap" TextTrimming="None" FontSize="12" Margin="0,0,0,14"
+                    <TextBlock Text="Downloaden" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <TextBlock Style="{StaticResource DimText}" TextWrapping="Wrap" TextTrimming="None" FontSize="12" Margin="0,0,0,16"
                                Text="Download een film of aflevering via de downloadknop in de lijst bij Films en Series, en kijk hem daarna ook zonder internet. Een download komt zoals de provider hem aanbiedt op je schijf (meestal .mkv of .mp4). Er wordt één tegelijk gedownload; een onderbroken download gaat verder waar hij was. Veel providers staan maar 1 of 2 streams tegelijk toe, dus tijdens een download kan kijken of opnemen mislukken."/>
 
                     <TextBlock Text="Downloads bewaren in" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
@@ -26,10 +26,10 @@
             </Border>
 
             <!-- Overzicht -->
-            <Border Background="{StaticResource PanelBrush}" CornerRadius="10" Padding="18,16"
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="20,16"
                     Visibility="{Binding HasDownloads, Converter={StaticResource BoolToVis}}">
                 <StackPanel DataContext="{Binding Downloads}">
-                    <DockPanel Margin="0,0,0,10">
+                    <DockPanel Margin="0,0,0,12">
                         <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Style="{StaticResource DimText}" VerticalAlignment="Center"/>
                         <TextBlock Text="Je downloads" FontSize="16" FontWeight="SemiBold"/>
                     </DockPanel>
@@ -41,7 +41,7 @@
                     <ItemsControl ItemsSource="{Binding Rows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{StaticResource Panel2Brush}" CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                                <Border Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="12,12" Margin="0,0,0,8">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -55,7 +55,7 @@
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Subtitle}" FontSize="12" Style="{StaticResource DimText}"/>
-                                            <ProgressBar Height="4" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Margin="0,6,0,0"
+                                            <ProgressBar Height="4" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Margin="0,8,0,0"
                                                          Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVis}}"/>
                                             <TextBlock Text="{Binding StatusText}" FontSize="12" TextWrapping="Wrap" TextTrimming="None" Margin="0,4,0,0">
                                                 <TextBlock.Style>
@@ -72,14 +72,14 @@
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="▶ Afspelen" Style="{StaticResource AccentButton}" Padding="12,5" Margin="0,0,8,0"
+                                            <Button Content="▶ Afspelen" Style="{StaticResource AccentButton}" Padding="12,4" Margin="0,0,8,0"
                                                     Command="{Binding PlayCommand}"
                                                     Visibility="{Binding CanPlay, Converter={StaticResource BoolToVis}}"/>
-                                            <Button Content="Pauzeren" Padding="12,5" Margin="0,0,8,0" Command="{Binding PauseCommand}"
+                                            <Button Content="Pauzeren" Padding="12,4" Margin="0,0,8,0" Command="{Binding PauseCommand}"
                                                     Visibility="{Binding CanPause, Converter={StaticResource BoolToVis}}"/>
-                                            <Button Content="Hervatten" Padding="12,5" Margin="0,0,8,0" Command="{Binding ResumeCommand}"
+                                            <Button Content="Hervatten" Padding="12,4" Margin="0,0,8,0" Command="{Binding ResumeCommand}"
                                                     Visibility="{Binding CanResume, Converter={StaticResource BoolToVis}}"/>
-                                            <Button Content="Verwijderen" Padding="12,5" Command="{Binding DeleteCommand}"/>
+                                            <Button Content="Verwijderen" Padding="12,4" Command="{Binding DeleteCommand}"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
