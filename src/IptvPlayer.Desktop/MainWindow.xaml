@@ -188,7 +188,7 @@
         </Grid>
 
         <!-- Inlaadscherm bij het openen: even de ruimte om het beginscherm (en de beelden van de kanalen) klaar te zetten -->
-        <Grid Grid.ColumnSpan="2" Panel.ZIndex="100" Background="{StaticResource AmbientBrush}" Visibility="{Binding IsStarting, Converter={StaticResource BoolToVis}}">
+        <Grid x:Name="SplashScreen" Grid.ColumnSpan="2" Panel.ZIndex="100" Background="{StaticResource AmbientBrush}" Visibility="{Binding IsStarting, Converter={StaticResource BoolToVis}}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <!-- Het logo ademt en er draait een lichtboog omheen -->
                 <Grid Width="160" Height="160" HorizontalAlignment="Center">
