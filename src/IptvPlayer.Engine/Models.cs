@@ -179,6 +179,12 @@ public sealed class SourceState
     /// Alleen zenders die hier niet in staan worden bij een update als nieuw aangeboden.
     /// </summary>
     public HashSet<string> KnownKeys { get; set; } = new();
+
+    /// <summary>Aantal items per soort in de bewaarde catalogus (bij het opslaan bijgehouden), zodat de catalogus niet nodig is om te tellen. Null = nog niet bekend.</summary>
+    public Dictionary<ContentKind, int>? CatalogKindCounts { get; set; }
+
+    /// <summary>Hoeveel items per soort nieuw zijn (niet in <see cref="KnownKeys"/>), bij het synchroniseren bijgehouden. Null = nog niet bekend.</summary>
+    public Dictionary<ContentKind, int>? PendingNewByKind { get; set; }
 }
 
 /// <param name="Warnings">Meldingen voor de gebruiker, bijv. "films konden niet worden opgehaald".</param>

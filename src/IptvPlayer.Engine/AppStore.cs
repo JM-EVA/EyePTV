@@ -32,7 +32,7 @@ public sealed class AppStore
 
     /// <summary>Bestanden waar inloggegevens in kunnen staan (ook als onderdeel van stream-links).</summary>
     private static bool IsSensitive(string file) =>
-        file is "sources.json" or "settings.json" or "personal.json" or "recordings.json" or "downloads.json" || file.StartsWith("catalog-", StringComparison.Ordinal);
+        file is "sources.json" or "settings.json" or "personal.json" or "recordings.json" or "downloads.json" || file.StartsWith("catalog-", StringComparison.Ordinal) || file.StartsWith("liveindex-", StringComparison.Ordinal);
 
     public T Load<T>(string file, Func<T> fallback)
     {

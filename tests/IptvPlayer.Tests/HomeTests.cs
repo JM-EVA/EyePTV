@@ -184,7 +184,7 @@ public static class HomeTests
             Assert.False(card.HasPreview, "een beeld dat te laat klaar is wordt niet meer getoond");
         });
 
-        yield return T("kanaalkaart: elke vijf minuten ververst, ook als de pagina openstaat", () =>
+        yield return T("kanaalkaart: elke dertig minuten ververst, ook als de pagina openstaat", () =>
         {
             var thumbs = new FakeThumbs();
             using var env = Create(thumbs: thumbs);
@@ -193,11 +193,11 @@ public static class HomeTests
 
             env.Clock = env.Now.AddMinutes(4);
             env.Home.TickPreviews();
-            Assert.Equal(1, thumbs.Captured.Count, "nog geen vijf minuten oud");
+            Assert.Equal(1, thumbs.Captured.Count, "nog geen dertig minuten oud");
 
-            env.Clock = env.Now.AddMinutes(6);
+            env.Clock = env.Now.AddMinutes(31);
             env.Home.TickPreviews();
-            Assert.Equal(2, thumbs.Captured.Count, "ververst na vijf minuten");
+            Assert.Equal(2, thumbs.Captured.Count, "ververst na dertig minuten");
         });
 
         yield return T("kanaalkaart: live meekijken bij aanwijzen kan alleen zonder lopende uitzending of opname", () =>

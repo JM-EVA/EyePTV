@@ -321,7 +321,7 @@ public sealed class HomeViewModel : ObservableObject
 
     // ---- Beeld van de zender op de kaart ----
 
-    private static readonly TimeSpan PreviewMaxAge = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan PreviewMaxAge = TimeSpan.FromMinutes(30);
 
     private static string PreviewKey(PersonalChannel p) => p.SourceId + "|" + p.Id;
 

@@ -300,7 +300,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
     public bool IsStarting { get => _isStarting; private set => Set(ref _isStarting, value); }
     private bool _isStarting = true;
 
-    private static readonly TimeSpan StartScreenMax = TimeSpan.FromSeconds(12);
+    private static readonly TimeSpan StartScreenMax = TimeSpan.FromSeconds(3);
 
     public async Task StartupAsync()
     {

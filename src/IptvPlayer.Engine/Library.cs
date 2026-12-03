@@ -74,6 +74,7 @@ public sealed class Library
 
     private static string StateFile(string id) => $"state-{id}.json";
     private static string CatalogFile(string id) => $"catalog-{id}.json";
+    private static string LiveIndexFile(string id) => $"liveindex-{id}.json";
 
     // ---------- Bronnen ----------
 
@@ -98,6 +99,7 @@ public sealed class Library
         _states.Remove(sourceId);
         _store.Delete(StateFile(sourceId));
         _store.Delete(CatalogFile(sourceId));
+        _store.Delete(LiveIndexFile(sourceId));
         Renumber();
         SaveAll();
     }
@@ -119,8 +121,68 @@ public sealed class Library
         return dto is null ? null : new Catalog(dto.Channels, dto.EpgUrl);
     }
 
-    private void SaveCatalog(string sourceId, Catalog catalog) =>
+    private void SaveCatalog(string sourceId, Catalog catalog)
+    {
         _store.Save(CatalogFile(sourceId), new CatalogDto { EpgUrl = catalog.EpgUrl, Channels = catalog.Channels.ToList() }, indented: false);
+        GetState(sourceId).CatalogKindCounts = CountByKind(catalog.Channels);
+        _store.Save(LiveIndexFile(sourceId), BuildLiveIndex(catalog.Channels), indented: false);
+    }
+
+    private static Dictionary<ContentKind, int> CountByKind(IEnumerable<Channel> channels) =>
+        channels.GroupBy(c => c.Kind).ToDictionary(g => g.Key, g => g.Count());
+
+    /// <summary>Klein bestandje met alleen de live zenders (naam, groep, link, EPG-id), voor "andere streams van dezelfde zender" zonder de hele catalogus te laden.</summary>
+    private sealed class LiveEntry
+    {
+        public string N { get; set; } = "";
+        public string G { get; set; } = "";
+        public string U { get; set; } = "";
+        public string? E { get; set; }
+    }
+
+    private static List<LiveEntry> BuildLiveIndex(IEnumerable<Channel> channels) =>
+        channels.Where(c => c.Kind == ContentKind.Live).Select(c => new LiveEntry { N = c.Name, G = c.Group, U = c.Url, E = c.EpgId }).ToList();
+
+    /// <summary>
+    /// De live zenders van een bron, uit het kleine live-bestand. Bestaat dat nog niet (oude installatie), dan wordt het eenmalig
+    /// uit de catalogus gemaakt.
+    /// </summary>
+    public IReadOnlyList<Channel> LoadLiveChannels(string sourceId)
+    {
+        var entries = _store.Load<List<LiveEntry>?>(LiveIndexFile(sourceId), () => null);
+        if (entries is null)
+        {
+            var catalog = LoadCatalog(sourceId);
+            if (catalog is null) return Array.Empty<Channel>();
+            entries = BuildLiveIndex(catalog.Channels);
+            _store.Save(LiveIndexFile(sourceId), entries, indented: false);
+        }
+        return entries.Select(e => new Channel(e.U, e.N, e.G, e.U, EpgId: e.E)).ToList();
+    }
+
+    /// <summary>
+    /// Wat er voor een bron openstaat (nieuw en verdwenen, per soort) zonder de catalogus te laden: de aantallen worden bij het
+    /// synchroniseren bewaard. Alleen bij een oude installatie wordt dit eenmalig uit de catalogus berekend.
+    /// </summary>
+    public (Dictionary<ContentKind, int> New, Dictionary<ContentKind, int> Removed)? PendingCounts(string sourceId)
+    {
+        var source = Sources.FirstOrDefault(s => s.Id == sourceId);
+        if (source is null || !source.InitialImportDone) return null;
+        var state = GetState(sourceId);
+
+        if (state.PendingNewByKind is null)
+        {
+            var diff = PendingDiff(sourceId);
+            if (diff is null) return null;
+            state.PendingNewByKind = diff.New.GroupBy(c => c.Kind).ToDictionary(g => g.Key, g => g.Count());
+            try { _store.Save(StateFile(sourceId), state, indented: false); } catch (IOException) { }
+            return (state.PendingNewByKind, diff.Removed.GroupBy(p => p.Kind).ToDictionary(g => g.Key, g => g.Count()));
+        }
+
+        // Of de lijst (nog) een catalogus heeft, blijkt uit de teller: zonder catalogus was er ook geen PendingDiff.
+        var removed = PersonalOf(sourceId).Where(p => p.MissingAtSource).GroupBy(p => p.Kind).ToDictionary(g => g.Key, g => g.Count());
+        return (state.PendingNewByKind, removed);
+    }
 
     private sealed class CatalogDto
     {
@@ -159,6 +221,7 @@ public sealed class Library
         }
 
         var diff = ApplyCatalogToPersonal(source, catalog);
+        GetState(source.Id).PendingNewByKind = diff.New.GroupBy(c => c.Kind).ToDictionary(g => g.Key, g => g.Count());
         SaveAll();
         return new SyncOutcome(diff.NeedsReview ? SyncOutcomeKind.ReviewNeeded : SyncOutcomeKind.UpToDate, catalog, diff);
     }
@@ -170,17 +233,29 @@ public sealed class Library
     /// </summary>
     private Catalog KeepPreviousForIncompleteKinds(IptvSource source, Catalog fresh)
     {
-        var old = LoadCatalog(source.Id);
         var incomplete = new HashSet<ContentKind>(fresh.IncompleteKinds ?? Array.Empty<ContentKind>());
         var warnings = new List<string>(fresh.Warnings ?? Array.Empty<string>());
 
-        if (old is not null)
+        // De oude catalogus (honderden MB) alleen laden als dat echt nodig is: de aantallen per soort staan in de bronstatus.
+        Catalog? old = null;
+        var oldLoaded = false;
+        Catalog? Old()
         {
+            if (!oldLoaded) { old = LoadCatalog(source.Id); oldLoaded = true; }
+            return old;
+        }
+
+        var hadByKind = GetState(source.Id).CatalogKindCounts;
+        if (hadByKind is null && Old() is { } previous) hadByKind = CountByKind(previous.Channels); // oude installatie
+
+        if (hadByKind is not null)
+        {
+            var hasByKind = CountByKind(fresh.Channels);
             foreach (var kind in Enum.GetValues<ContentKind>())
             {
                 if (incomplete.Contains(kind)) continue;
-                var had = old.Channels.Count(c => c.Kind == kind);
-                var has = fresh.Channels.Count(c => c.Kind == kind);
+                var had = hadByKind.GetValueOrDefault(kind);
+                var has = hasByKind.GetValueOrDefault(kind);
                 if (had > 0 && has == 0)
                 {
                     incomplete.Add(kind);
@@ -189,11 +264,11 @@ public sealed class Library
             }
         }
 
-        if (incomplete.Count == 0 || old is null)
+        if (incomplete.Count == 0 || Old() is not { } oldCatalog)
             return fresh with { Warnings = warnings };
 
         var merged = fresh.Channels.Where(c => !incomplete.Contains(c.Kind))
-            .Concat(old.Channels.Where(c => incomplete.Contains(c.Kind)))
+            .Concat(oldCatalog.Channels.Where(c => incomplete.Contains(c.Kind)))
             .ToList();
         return fresh with { Channels = merged, Warnings = warnings, IncompleteKinds = incomplete.ToList() };
     }
@@ -266,6 +341,7 @@ public sealed class Library
 
         var state = GetState(sourceId);
         foreach (var c in catalog) state.KnownKeys.Add(c.Key);
+        state.PendingNewByKind = new Dictionary<ContentKind, int>(); // alles is nu gezien
 
         foreach (var p in PersonalOf(sourceId))
             if (byKey.TryGetValue(p.Key, out var fresh)) p.UpdateFrom(fresh);
@@ -352,7 +428,7 @@ public sealed class Library
         var ids = Personal.Select(p => p.Id).ToHashSet();
         foreach (var p in Personal)
             if (p.BackupIds.Count > 0) p.BackupIds.RemoveAll(id => !ids.Contains(id));
-        _store.Save(PersonalFile, Personal);
+        _store.Save(PersonalFile, Personal, indented: false); // compact: veel kleiner en sneller te schrijven
     }
 
     private void SaveAll()

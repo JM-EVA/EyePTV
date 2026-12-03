@@ -199,6 +199,40 @@ public static class LibraryTests
             Assert.Equal(1, lib.PendingDiff(s.Id)!.New.Count, "openstaande wijziging blijft staan tot de gebruiker kiest");
         });
 
+        yield return TA("sync: openstaande aantallen en live-index komen uit bewaarde gegevens, niet uit de catalogus", async () =>
+        {
+            using var tmp = new TempStore();
+            var lib = new Library(tmp.Store);
+            var s = NewSource(lib);
+            var version = 1;
+            var svc = ServiceFor(() => version == 1
+                ? Samples.M3u(("a", "A", "G"))
+                : Samples.M3u(("a", "A", "G"), ("n", "Nieuw", "G")));
+            var first = await lib.SyncAsync(s, svc);
+            lib.CommitSelection(s.Id, first.Catalog.Channels, first.Catalog.Channels.Select(c => c.Key), first.Catalog.Channels.Select(c => c.Key));
+            Assert.Equal(0, lib.PendingCounts(s.Id)!.Value.New.Values.Sum(), "na kiezen staat er niets open");
+
+            version = 2;
+            await lib.SyncAsync(s, svc);
+            tmp.Store.Delete("catalog-" + s.Id + ".json"); // bewijs: geen catalogus nodig
+            Assert.Equal(1, lib.PendingCounts(s.Id)!.Value.New.Values.Sum(), "1 nieuwe zender");
+            var live = lib.LoadLiveChannels(s.Id);
+            Assert.Equal(2, live.Count, "live-index bevat beide zenders");
+            Assert.True(live.Any(c => c.Name == "Nieuw"), "nieuwe zender in de index");
+        });
+
+        yield return TA("sync: live-index ontbreekt (oude installatie) = eenmalig uit de catalogus gemaakt", async () =>
+        {
+            using var tmp = new TempStore();
+            var lib = new Library(tmp.Store);
+            var s = NewSource(lib);
+            await lib.SyncAsync(s, ServiceFor(() => Samples.M3u(("a", "A", "G"), ("b", "B", "G"))));
+            tmp.Store.Delete("liveindex-" + s.Id + ".json");
+            Assert.Equal(2, lib.LoadLiveChannels(s.Id).Count);
+            tmp.Store.Delete("catalog-" + s.Id + ".json");
+            Assert.Equal(2, lib.LoadLiveChannels(s.Id).Count, "nu uit het nieuwe bestand");
+        });
+
         yield return TA("sync: geen wijzigingen = UpToDate", async () =>
         {
             using var tmp = new TempStore();

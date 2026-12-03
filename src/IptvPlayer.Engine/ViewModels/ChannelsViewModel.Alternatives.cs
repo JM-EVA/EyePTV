@@ -70,7 +70,7 @@ public sealed partial class ChannelsViewModel
 
         var byName = new Dictionary<string, List<Channel>>();
         var byEpg = new Dictionary<string, List<Channel>>();
-        foreach (var c in _library.LoadCatalog(source.Id)?.Channels ?? Array.Empty<Channel>())
+        foreach (var c in _library.LoadLiveChannels(source.Id))
         {
             if (c.Kind != ContentKind.Live) continue;
             var key = ChannelKey(c.Name);

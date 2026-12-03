@@ -168,13 +168,12 @@ public sealed class SourcesViewModel : ObservableObject
             var row = new SourceRow(s) { ChannelsInList = mine.Count };
             foreach (var g in mine.GroupBy(p => p.Kind)) row.CountsByKind[g.Key] = g.Count();
 
-            var diff = _library.PendingDiff(s.Id);
-            if (diff is not null)
+            if (_library.PendingCounts(s.Id) is { } pending)
             {
-                row.PendingNew = diff.New.Count;
-                row.PendingRemoved = diff.Removed.Count;
-                foreach (var g in diff.New.GroupBy(c => c.Kind)) row.PendingNewByKind[g.Key] = g.Count();
-                foreach (var g in diff.Removed.GroupBy(p => p.Kind)) row.PendingRemovedByKind[g.Key] = g.Count();
+                row.PendingNew = pending.New.Values.Sum();
+                row.PendingRemoved = pending.Removed.Values.Sum();
+                foreach (var (kind, count) in pending.New) if (count > 0) row.PendingNewByKind[kind] = count;
+                foreach (var (kind, count) in pending.Removed) if (count > 0) row.PendingRemovedByKind[kind] = count;
             }
             rows.Add(row);
         }
