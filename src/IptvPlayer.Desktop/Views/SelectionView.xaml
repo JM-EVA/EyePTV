@@ -31,7 +31,7 @@
                 <Button Content="Niets selecteren" Command="{Binding DeselectVisibleCommand}"
                         ToolTip="Haalt het vinkje weg bij alles wat nu in beeld is"/>
             </StackPanel>
-            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Zoek op naam of groep"/>
+            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}" ToolTip="Zoek op naam of groep"/>
         </DockPanel>
 
         <!-- Groepen en zenders -->

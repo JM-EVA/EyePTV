@@ -112,7 +112,7 @@
 
                 <!-- Zoeken, soort en groep (verborgen zolang je de afleveringen van een serie bekijkt) -->
                 <StackPanel Grid.Row="0" Visibility="{Binding ShowList, Converter={StaticResource BoolToVis}}">
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}"
                              ToolTip="Zoek in je lijst"/>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
                         <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding FavoritesOnly}"
@@ -665,7 +665,7 @@
             <!-- Laag 1: kop -->
             <DockPanel Grid.Row="0" Margin="36,24,36,8" Visibility="{Binding ShowBrowseGroups, Converter={StaticResource BoolToVis}}">
                 <TextBox DockPanel.Dock="Right" Width="280" VerticalAlignment="Center" ToolTip="Zoek in je lijst (Enter toont de resultaten)"
-                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}">
                     <TextBox.InputBindings>
                         <KeyBinding Key="Return" Command="{Binding OpenCategoryCommand}" CommandParameter="Alle groepen"/>
                     </TextBox.InputBindings>
@@ -723,7 +723,7 @@
             <!-- Laag 2: alle titels van de gekozen categorie -->
             <DockPanel Grid.Row="0" Margin="36,24,36,8" Visibility="{Binding ShowBrowseTitles, Converter={StaticResource BoolToVis}}">
                 <TextBox DockPanel.Dock="Right" Width="280" VerticalAlignment="Center" ToolTip="Zoek in deze categorie"
-                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}"/>
                 <CheckBox DockPanel.Dock="Right" Content="Nieuwste eerst" IsChecked="{Binding SortNewest}" Margin="0,0,16,0" VerticalAlignment="Center"
                           ToolTip="Meest recent toegevoegd bovenaan"/>
                 <Button DockPanel.Dock="Left" Style="{StaticResource PillButton}" Content="‹  Categorieën" Command="{Binding BrowseCommand}"

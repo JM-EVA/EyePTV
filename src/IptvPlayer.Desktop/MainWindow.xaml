@@ -62,7 +62,7 @@
                     <!-- Zoeken in je lijst: typen filtert, Enter opent de lijst -->
                     <Grid Margin="16,0,16,0">
                         <TextBox x:Name="NavSearch" Padding="32,8,12,8" Background="#14FFFFFF" BorderBrush="#1FFFFFFF"
-                                 Text="{Binding Channels.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Text="{Binding Channels.SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}"
                                  ToolTip="Zoek in je zenders, films en series (Enter toont de resultaten)" AutomationProperties.Name="Zoeken">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Return" Command="{Binding ShowChannelsCommand}"/>
