@@ -23,7 +23,7 @@ public static class TestRegistry
             .Concat(ReconnectTests.Tests())
             .Concat(FailoverTests.Tests())
             .Concat(BrowseTests.Tests())
-            .Concat(GuideGridTests.Tests())
+            .Concat(GuideGridTests.Tests().Concat(SportTests.Tests()))
             .Concat(AlternativesTests.Tests())
             .Concat(CastTests.Tests())
             .Concat(XamlChecks.Tests());

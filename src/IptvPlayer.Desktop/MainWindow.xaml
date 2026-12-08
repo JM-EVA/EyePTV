@@ -23,6 +23,9 @@
         <DataTemplate DataType="{x:Type vm:HomeViewModel}">
             <views:HomeView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SportViewModel}">
+            <views:SportView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:GuideViewModel}">
             <views:GuideView/>
         </DataTemplate>
@@ -96,6 +99,8 @@
                             svc:Nav.Icon="{StaticResource IconSeries}" svc:Nav.IsActive="{Binding IsSeriesActive}"/>
                     <Button Style="{StaticResource NavItem}" Content="Gids" Command="{Binding ShowGuideCommand}"
                             svc:Nav.Icon="{StaticResource IconGuide}" svc:Nav.IsActive="{Binding IsGuideActive}"/>
+                    <Button Style="{StaticResource NavItem}" Content="Sport" Command="{Binding ShowSportCommand}"
+                            svc:Nav.Icon="{StaticResource IconSport}" svc:Nav.IsActive="{Binding IsSportActive}"/>
 
                     <TextBlock Text="Bibliotheek" Style="{StaticResource NavSection}"/>
                     <Button Style="{StaticResource NavItem}" Content="Opnames" Command="{Binding ShowRecordingsCommand}"

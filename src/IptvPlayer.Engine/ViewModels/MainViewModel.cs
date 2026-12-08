@@ -38,6 +38,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
         Reminders = new ReminderManager(library.Store, settingsStore);
         Guide = new GuideViewModel(library, epg, Recordings, Channels, ShowChannels, adultLock: AdultLock, reminders: Reminders);
         Reminders.Due += OnReminderDue;
+        Sport = new SportViewModel(library, epg, Guide, adultLock: AdultLock, reminders: Reminders);
         Home = new HomeViewModel(library, watch, epg, Recordings, Channels, ShowChannels, ShowKind, ShowGuide, settings: settingsStore,
             thumbnails: thumbnails, adultLock: AdultLock);
         // Wisselt het slot terwijl je op het beginscherm of de gids staat, dan moet die er meteen goed uitzien.
@@ -45,6 +46,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
         {
             if (_current == Home) Home.Refresh();
             else if (_current == Guide) Guide.Refresh();
+            else if (_current == Sport) Sport.Refresh();
         };
         Beheer = new BeheerViewModel(Sources, Settings);
         _current = Channels;
@@ -57,6 +59,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
         ShowChannelsCommand = new RelayCommand(ShowChannels);
         ShowHomeCommand = new RelayCommand(ShowHome);
         ShowGuideCommand = new RelayCommand(ShowGuide);
+        ShowSportCommand = new RelayCommand(ShowSport);
         ShowLiveCommand = new RelayCommand(() => ShowKind(ContentKind.Live));
         ShowMoviesCommand = new RelayCommand(() => ShowKind(ContentKind.Movie));
         ShowSeriesCommand = new RelayCommand(() => ShowKind(ContentKind.Series));
@@ -80,6 +83,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
     public BeheerViewModel Beheer { get; }
     public HomeViewModel Home { get; }
     public GuideViewModel Guide { get; }
+    public SportViewModel Sport { get; }
     public ReminderManager Reminders { get; }
     public RecordingManager Recordings { get; }
     public DownloadManager Downloads { get; }
@@ -87,6 +91,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
     public ICommand ShowChannelsCommand { get; }
     public ICommand ShowHomeCommand { get; }
     public ICommand ShowGuideCommand { get; }
+    public ICommand ShowSportCommand { get; }
     public ICommand WatchReminderCommand { get; }
     public ICommand DismissReminderCommand { get; }
     public ICommand ShowLiveCommand { get; }
@@ -114,6 +119,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
                 RaiseLibraryActive();
                 Raise(nameof(IsHomeActive));
                 Raise(nameof(IsGuideActive));
+                Raise(nameof(IsSportActive));
                 Raise(nameof(OtherPage));
                 Raise(nameof(IsOtherPageActive));
                 Raise(nameof(ShowNav));
@@ -163,6 +169,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
         Raise(nameof(IsSettingsActive));
     }
     public bool IsGuideActive => _current == Guide;
+    public bool IsSportActive => _current == Sport;
 
     /// <summary>Opnames die nu lopen (voor het bolletje onderaan het menu).</summary>
     public int ActiveRecordings => Recordings.ActiveCount;
@@ -231,6 +238,13 @@ public sealed class MainViewModel : ObservableObject, INavigator
         LeaveChannels();
         Guide.Refresh();
         Current = Guide;
+    }
+
+    public void ShowSport()
+    {
+        LeaveChannels();
+        Sport.Refresh();
+        Current = Sport;
     }
 
     /// <summary>Speelt een opname af (vanuit Beheer).</summary>
@@ -351,6 +365,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
         Channels.Tick();
         Reminders.Tick();
         if (_current == Guide) Guide.UpdateNow();
+        if (_current == Sport) Sport.Tick();
     }
 
     // ---- Herinneringen ----

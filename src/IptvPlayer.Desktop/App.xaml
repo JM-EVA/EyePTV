@@ -75,6 +75,7 @@
         <Geometry x:Key="IconLive">M3,5 L21,5 L21,16 L3,16 Z M8,20 L16,20 M12,16 L12,20</Geometry>
         <Geometry x:Key="IconMovies">M4,4 L20,4 L20,20 L4,20 Z M8,4 L8,20 M16,4 L16,20 M4,9 L8,9 M4,15 L8,15 M16,9 L20,9 M16,15 L20,15</Geometry>
         <Geometry x:Key="IconSeries">M4,9 L20,9 L20,20 L4,20 Z M7,6 L17,6 M9.5,3 L14.5,3</Geometry>
+        <Geometry x:Key="IconSport">M7,4 L17,4 L17,9 C17,12 15,14 12,14 C9,14 7,12 7,9 Z M7,6 L4,6 C4,9 5,10 7,10 M17,6 L20,6 C20,9 19,10 17,10 M12,14 L12,19 M8,20 L16,20</Geometry>
         <Geometry x:Key="IconGuide">M3,5 L21,5 L21,19 L3,19 Z M3,10 L21,10 M9,10 L9,19</Geometry>
         <Geometry x:Key="IconManage">M4,7 L20,7 M4,12 L20,12 M4,17 L20,17 M9,4.5 L9,9.5 M15,9.5 L15,14.5 M7,14.5 L7,19.5</Geometry>
 

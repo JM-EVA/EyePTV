@@ -212,7 +212,7 @@ public sealed partial class GuideViewModel
         SelectedTitle = $"{ch.DisplayName}  ·  {Selected.TimeText}";
     }
 
-    private GuideProgrammeRow MakeRow(PersonalChannel ch, Programme p)
+    internal GuideProgrammeRow MakeRow(PersonalChannel ch, Programme p)
     {
         var now = _utcNow();
         var row = new GuideProgrammeRow(p, isNow: p.StartUtc <= now && p.StopUtc > now, isPast: p.StopUtc <= now,
@@ -236,7 +236,7 @@ public sealed partial class GuideViewModel
         _channels.ReplayProgramme(ch, row.Programme);
     }
 
-    private void WatchFor(PersonalChannel ch)
+    internal void WatchFor(PersonalChannel ch)
     {
         _showPlayer();
         _channels.WatchLive(ch);
