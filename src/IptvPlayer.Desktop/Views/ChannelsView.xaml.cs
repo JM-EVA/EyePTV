@@ -167,21 +167,4 @@ public partial class ChannelsView : UserControl
     {
         if (sender is Slider slider) Vm?.EndSeek(slider.Value);
     }
-
-    /// <summary>
-    /// Een plank scrolt opzij, maar het muiswiel hoort de pagina omhoog en omlaag te scrollen
-    /// (met Shift scrolt de plank zelf): het wiel wordt doorgegeven aan de lijst eromheen.
-    /// </summary>
-    private void Shelf_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
-    {
-        if (sender is not ScrollViewer shelf) return;
-        e.Handled = true;
-        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
-        {
-            shelf.ScrollToHorizontalOffset(shelf.HorizontalOffset - e.Delta);
-            return;
-        }
-        if (System.Windows.Media.VisualTreeHelper.GetParent(shelf) is UIElement parent)
-            parent.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent, Source = shelf });
-    }
 }

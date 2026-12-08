@@ -27,7 +27,7 @@ public static class BrowseTests
 
     public static IEnumerable<(string, Func<Task>)> Tests()
     {
-        yield return T("Films toont een plank per categorie, Kanalen niet", () =>
+        yield return T("Films toont alle posters op naam, een groep filtert, Kanalen niet", () =>
         {
             var (tmp, vm, _) = Create();
             using var _t = tmp;
@@ -35,47 +35,25 @@ public static class BrowseTests
             Assert.True(!vm.ShowBrowse, "live start op de speler");
             vm.SelectKind(ContentKind.Movie);
             Assert.True(vm.ShowBrowse);
-            Assert.Equal(2, vm.Shelves.Count, "een plank per groep");
-            Assert.Equal(2, vm.Shelves.First(s => s.Group == "Actie").Count);
-            Assert.Equal(2, vm.Shelves.First(s => s.Group == "Actie").Items.Count);
-        });
-
-        yield return T("een categorie toont titels als tegels, een titel opent de speler", () =>
-        {
-            var (tmp, vm, _) = Create();
-            using var _t = tmp;
-            vm.SelectKind(ContentKind.Movie);
-            vm.OpenCategoryCommand.Execute("Horror");
-            Assert.True(vm.ShowBrowseTitles, "laag 2: titels als tegels");
+            Assert.Sequence(new[] { "Alien", "Die Hard", "Heat" }, vm.BrowseTitles.Select(r => r.Name));
+            vm.SelectedGroup = "Horror";
+            Assert.True(vm.ShowBrowse, "een groep kiezen blijft op het posterscherm");
             Assert.Equal(1, vm.BrowseTitles.Count);
-            vm.BrowseCommand.Execute(null);
-            Assert.True(vm.ShowBrowseGroups);
-            vm.OpenCategoryCommand.Execute("Actie");
+            Assert.Equal("Horror", vm.BrowseTitle);
             vm.BrowseTitles[0].PlayCommand.Execute(null);
             Assert.True(!vm.ShowBrowse, "een titel kiezen opent de speler");
         });
 
-        yield return T("zoeken filtert de planken", () =>
+        yield return T("zoeken filtert de posters", () =>
         {
             var (tmp, vm, _) = Create();
             using var _t = tmp;
             vm.SelectKind(ContentKind.Movie);
             vm.SearchText = "alien";
             Assert.True(vm.ShowBrowse, "blijft staan tijdens typen");
-            Assert.Equal(1, vm.Shelves.Count);
+            Assert.Equal(1, vm.BrowseTitles.Count);
             vm.SearchText = "zzz";
-            Assert.True(vm.HasNoCategories);
-        });
-
-        yield return T("een andere zoektekst met evenveel treffers ververst de plank", () =>
-        {
-            var (tmp, vm, _) = Create();
-            using var _t = tmp;
-            vm.SelectKind(ContentKind.Movie);
-            vm.SearchText = "heat";
-            Assert.Equal("Heat", vm.Shelves.Single().Items.Single().Name);
-            vm.SearchText = "hard";
-            Assert.Equal("Die Hard", vm.Shelves.Single().Items.Single().Name, "zelfde groep en aantal, andere film");
+            Assert.True(vm.HasNoBrowseTitles);
         });
 
         yield return T("nieuwste eerst sorteert films op toevoegdatum, zenders niet", () =>
@@ -83,14 +61,10 @@ public static class BrowseTests
             var (tmp, vm, _) = Create();
             using var _t = tmp;
             vm.SelectKind(ContentKind.Movie);
-            vm.OpenCategoryCommand.Execute("Alle groepen");
-            Assert.Equal("Heat", vm.BrowseTitles[0].Name, "standaard de lijstvolgorde");
             vm.SortNewest = true;
-            Assert.Equal("Die Hard", vm.BrowseTitles[0].Name);
-            Assert.Equal("Alien", vm.BrowseTitles[1].Name);
-            Assert.Equal("Heat", vm.BrowseTitles[2].Name);
+            Assert.Sequence(new[] { "Die Hard", "Alien", "Heat" }, vm.BrowseTitles.Select(r => r.Name));
             vm.SortNewest = false;
-            Assert.Equal("Heat", vm.BrowseTitles[0].Name, "terug naar de lijstvolgorde");
+            Assert.Equal("Alien", vm.BrowseTitles[0].Name, "terug op naam");
             vm.SelectKind(ContentKind.Live);
             Assert.True(!vm.CanSortNewest);
         });
@@ -100,7 +74,7 @@ public static class BrowseTests
             var (tmp, vm, _) = Create();
             using var _t = tmp;
             vm.SelectKind(ContentKind.Movie);
-            vm.OpenCategoryCommand.Execute("Actie");
+            vm.SelectedGroup = "Actie";
             vm.Rows.First().PlayCommand.Execute(null);
             vm.SelectKind(ContentKind.Movie);
             Assert.True(!vm.ShowBrowse);

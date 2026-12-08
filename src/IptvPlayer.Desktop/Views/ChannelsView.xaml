@@ -654,7 +654,7 @@
             </Border>
         </Grid>
 
-        <!-- Bladerscherm van Films en Series (alleen zolang er niets speelt): planken per categorie, daarna alle titels van één categorie -->
+        <!-- Bladerscherm van Films en Series (alleen zolang er niets speelt): posters op naam; de groepen staan links -->
         <Grid Grid.ColumnSpan="2" Background="{StaticResource AmbientBrush}" Panel.ZIndex="10" Style="{StaticResource FadeIn}"
               Visibility="{Binding ShowBrowse, Converter={StaticResource BoolToVis}}">
             <Grid.RowDefinitions>
@@ -662,78 +662,16 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- Laag 1: kop -->
-            <DockPanel Grid.Row="0" Margin="36,24,36,8" Visibility="{Binding ShowBrowseGroups, Converter={StaticResource BoolToVis}}">
-                <TextBox DockPanel.Dock="Right" Width="280" VerticalAlignment="Center" ToolTip="Zoek in je lijst (Enter toont de resultaten)"
-                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}">
-                    <TextBox.InputBindings>
-                        <KeyBinding Key="Return" Command="{Binding OpenCategoryCommand}" CommandParameter="Alle groepen"/>
-                    </TextBox.InputBindings>
-                </TextBox>
-                <CheckBox DockPanel.Dock="Right" Content="Nieuwste eerst" IsChecked="{Binding SortNewest}" Margin="0,0,16,0" VerticalAlignment="Center"
-                          ToolTip="Meest recent toegevoegd bovenaan"/>
-                <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="Alles tonen" Command="{Binding OpenCategoryCommand}"
-                        CommandParameter="Alle groepen" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding BrowseTitle}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="32" FontWeight="SemiBold"
-                           VerticalAlignment="Center"/>
-            </DockPanel>
-
-            <!-- Laag 1: een plank met posters per categorie (alleen de planken in beeld worden opgebouwd) -->
-            <ListBox Grid.Row="1" ItemsSource="{Binding Shelves}" Background="Transparent" BorderThickness="0" Padding="24,0,24,0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
-                     VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling" KeyboardNavigation.TabNavigation="Continue"
-                     Visibility="{Binding ShowBrowseGroups, Converter={StaticResource BoolToVis}}">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="Focusable" Value="False"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ListBoxItem">
-                                    <ContentPresenter/>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </ListBox.ItemContainerStyle>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Margin="0,0,0,8">
-                            <StackPanel Orientation="Horizontal" Margin="12,20,0,4">
-                                <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding CountText}" Style="{StaticResource DimText}" FontSize="12" Margin="12,4,0,0" VerticalAlignment="Center"/>
-                                <Button Style="{StaticResource PillButton}" Content="Alles  ›" Margin="16,0,0,0" Padding="12,4" FontSize="12"
-                                        Command="{Binding DataContext.OpenCategoryCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                        CommandParameter="{Binding Group}"/>
-                            </StackPanel>
-                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="Shelf_PreviewMouseWheel">
-                                <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource TitlePoster}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-
-            <TextBlock Grid.Row="1" Style="{StaticResource DimText}" Text="Niets gevonden." HorizontalAlignment="Center" Margin="0,40,0,0"
-                       VerticalAlignment="Top" Visibility="{Binding HasNoCategories, Converter={StaticResource BoolToVis}}"/>
-
-            <!-- Laag 2: alle titels van de gekozen categorie -->
-            <DockPanel Grid.Row="0" Margin="36,24,36,8" Visibility="{Binding ShowBrowseTitles, Converter={StaticResource BoolToVis}}">
-                <TextBox DockPanel.Dock="Right" Width="280" VerticalAlignment="Center" ToolTip="Zoek in deze categorie"
+            <DockPanel Grid.Row="0" Margin="36,24,36,8">
+                <TextBox DockPanel.Dock="Right" Width="280" VerticalAlignment="Center" ToolTip="Zoek op titel"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}"/>
                 <CheckBox DockPanel.Dock="Right" Content="Nieuwste eerst" IsChecked="{Binding SortNewest}" Margin="0,0,16,0" VerticalAlignment="Center"
                           ToolTip="Meest recent toegevoegd bovenaan"/>
-                <Button DockPanel.Dock="Left" Style="{StaticResource PillButton}" Content="‹  Categorieën" Command="{Binding BrowseCommand}"
-                        Margin="0,0,16,0" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding BrowseGroupTitle}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="32" FontWeight="SemiBold"
+                <TextBlock Text="{Binding BrowseTitle}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="32" FontWeight="SemiBold"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="32,8,32,28"
-                          Visibility="{Binding ShowBrowseTitles, Converter={StaticResource BoolToVis}}">
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="32,8,32,28">
                 <StackPanel>
                     <ItemsControl ItemsSource="{Binding BrowseTitles}" ItemsPanel="{StaticResource WrapItems}" ItemTemplate="{StaticResource TitlePoster}"/>
                     <TextBlock Text="{Binding BrowseTruncatedText}" Style="{StaticResource DimText}" Margin="8,12,0,0"

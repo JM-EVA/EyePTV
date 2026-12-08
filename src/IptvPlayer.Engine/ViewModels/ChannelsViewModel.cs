@@ -83,7 +83,6 @@ public sealed partial class ChannelsViewModel : ObservableObject
         InitRecording();
         InitDownloads();
         InitCast();
-        InitBrowse();
 
         Reload();
     }
@@ -144,7 +143,6 @@ public sealed partial class ChannelsViewModel : ObservableObject
             _selectedGroup = AllGroups;
         }
         _browsing = kind != ContentKind.Live && _current is null;
-        _browseGroup = null;
         Reload();
     }
 
@@ -172,7 +170,7 @@ public sealed partial class ChannelsViewModel : ObservableObject
         {
             // Een ListBox stuurt null terug als zijn lijst wordt vervangen; dat mag het filter niet resetten.
             if (string.IsNullOrEmpty(value)) return;
-            if (Set(ref _selectedGroup, value)) { _browsing = false; Reload(); }
+            if (Set(ref _selectedGroup, value)) Reload();
         }
     }
 
@@ -226,7 +224,6 @@ public sealed partial class ChannelsViewModel : ObservableObject
             {
                 if (value is not null) _browsing = false;
                 Raise(nameof(ShowBrowse));
-                Raise(nameof(CanBrowse));
                 RaiseVideoState();
                 RaiseRecordingState();
             }
@@ -424,10 +421,13 @@ public sealed partial class ChannelsViewModel : ObservableObject
         Raise(nameof(SelectedKind));
 
         var all = everything.Where(p => p.Kind == _selectedKind).ToList();
-        // Stabiel sorteren: wat dezelfde (of geen) datum heeft houdt de lijstvolgorde.
-        if (_sortNewest && _selectedKind != ContentKind.Live) all = all.OrderByDescending(p => p.Added ?? 0).ToList();
+        // Films en series op naam; zenders houden de lijstvolgorde. Bij "Nieuwste eerst" blijft gelijke (of geen) datum op naam.
+        if (_selectedKind != ContentKind.Live)
+        {
+            all = all.OrderBy(p => p.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
+            if (_sortNewest) all = all.OrderByDescending(p => p.Added ?? 0).ToList();
+        }
         Raise(nameof(CanSortNewest));
-        BuildCategories(all);
 
         var groups = new List<string> { AllGroups };
         groups.AddRange(all.Select(p => p.Group).Distinct(StringComparer.OrdinalIgnoreCase)

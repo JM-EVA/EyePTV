@@ -116,7 +116,6 @@
                                     <MultiDataTrigger.Conditions>
                                         <Condition Binding="{Binding IsChannelsActive}" Value="True"/>
                                         <Condition Binding="{Binding Channels.ShowList}" Value="True"/>
-                                        <Condition Binding="{Binding Channels.ShowBrowse}" Value="False"/>
                                     </MultiDataTrigger.Conditions>
                                     <Setter Property="Visibility" Value="Visible"/>
                                 </MultiDataTrigger>

@@ -15,7 +15,7 @@ public static class XamlChecks
     private static readonly (string File, string CodeBehind, Type[] Types)[] Views =
     {
         ("MainWindow.xaml", "MainWindow.xaml.cs", new[] { typeof(MainViewModel) }),
-        ("Views/ChannelsView.xaml", "Views/ChannelsView.xaml.cs", new[] { typeof(ChannelsViewModel), typeof(ChannelRow), typeof(ProgrammeRow), typeof(EpisodeRow), typeof(KindOption), typeof(ScheduleDay), typeof(SeasonOption), typeof(TrackOption), typeof(CategoryShelf) }),
+        ("Views/ChannelsView.xaml", "Views/ChannelsView.xaml.cs", new[] { typeof(ChannelsViewModel), typeof(ChannelRow), typeof(ProgrammeRow), typeof(EpisodeRow), typeof(KindOption), typeof(ScheduleDay), typeof(SeasonOption), typeof(TrackOption) }),
         ("Views/SelectionView.xaml", "Views/SelectionView.xaml.cs", new[] { typeof(SelectionViewModel), typeof(SelectableChannel), typeof(GroupItem), typeof(RemovedItem), typeof(KindTab) }),
         ("Views/SourcesView.xaml", "Views/SourcesView.xaml.cs", new[] { typeof(SourcesViewModel), typeof(SourceRow) }),
         ("Views/BeheerView.xaml", "Views/BeheerView.xaml.cs", new[] { typeof(BeheerViewModel), typeof(BeheerTab) }),
