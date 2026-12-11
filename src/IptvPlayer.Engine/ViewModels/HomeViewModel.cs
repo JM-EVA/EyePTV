@@ -175,8 +175,7 @@ public sealed class HomeViewModel : ObservableObject
     {
         var cards = new List<HomeCard>();
         var seenSeries = new HashSet<string>();
-        var hide = HideAdult;
-
+        // Erotiek hoort nooit bij "verder kijken", ook niet als het slot open staat.
         foreach (var (key, e) in _watch.InProgress())
         {
             var left = Math.Max(0, e.LengthMs - e.PositionMs);
@@ -188,7 +187,7 @@ public sealed class HomeViewModel : ObservableObject
                 if (!seenSeries.Add(seriesId)) continue; // per serie alleen de laatste aflevering
                 var series = _library.Personal.FirstOrDefault(p => p.Id == seriesId && p.Kind == ContentKind.Series);
                 if (series is null || e.EpisodeId is null) continue;
-                if (hide && AdultContent.IsAdult(series)) continue;
+                if (AdultContent.IsAdult(series)) continue;
 
                 var episodeId = e.EpisodeId;
                 var sub = $"S{e.Season} A{e.Number} · {e.EpisodeTitle} · {remaining}";
@@ -202,7 +201,7 @@ public sealed class HomeViewModel : ObservableObject
                 var id = key[(ChannelsViewModel.RecordingsSourceId.Length + 1)..];
                 var rec = _recordings?.Find(id);
                 if (rec?.FilePath is null || !File.Exists(rec.FilePath)) continue;
-                if (hide && IsAdultRecording(rec)) continue;
+                if (IsAdultRecording(rec)) continue;
 
                 var k = key;
                 cards.Add(new HomeCard(rec.Title, $"{rec.ChannelName} · {remaining}", rec.LogoUrl, "OPNAME",
@@ -214,7 +213,7 @@ public sealed class HomeViewModel : ObservableObject
             {
                 var movie = _library.Personal.FirstOrDefault(p => p.Id == key && p.Kind == ContentKind.Movie);
                 if (movie is null) continue;
-                if (hide && AdultContent.IsAdult(movie)) continue;
+                if (AdultContent.IsAdult(movie)) continue;
 
                 var k = key;
                 cards.Add(new HomeCard(movie.DisplayName, remaining, movie.LogoUrl, "FILM",

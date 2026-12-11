@@ -51,6 +51,24 @@ public static class AdultTests
 
     public static IEnumerable<(string, Func<Task>)> Tests()
     {
+        yield return T("erotiek laat geen voortgang achter, ook niet met open slot", () =>
+        {
+            using var env = Create();
+            env.Lock.TryUnlock("0000");
+            env.Vm.SelectKind(ContentKind.Movie);
+            env.Vm.SearchText = "Studio";
+            env.Vm.Rows.Single().PlayCommand.Execute(null);
+            env.Player.Tick(600_000, 6_000_000);
+            env.Vm.Stop();
+            Assert.Equal(0, new WatchStore(env.Lib.Store).InProgress().Count, "geen voortgang bewaard");
+
+            env.Vm.SearchText = "Gewone";
+            env.Vm.Rows.Single().PlayCommand.Execute(null);
+            env.Player.Tick(600_000, 6_000_000);
+            env.Vm.Stop();
+            Assert.Equal(1, new WatchStore(env.Lib.Store).InProgress().Count, "een gewone film wel");
+        });
+
         yield return T("standaardcode is 0000, een verkeerde code ontgrendelt niet", () =>
         {
             using var env = Create();

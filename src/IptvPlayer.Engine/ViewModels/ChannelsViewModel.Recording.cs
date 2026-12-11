@@ -222,6 +222,8 @@ public sealed partial class ChannelsViewModel
             Kind = ContentKind.Movie,
             Info = $"{recording.ChannelName} · {recording.StartUtc.ToLocalTime():dd-MM-yyyy HH:mm}"
         };
+        var channel = _library.Personal.FirstOrDefault(p => p.Id == recording.ChannelId);
+        _recordingAdult = AdultContent.IsAdult(channel?.Group, recording.Title) || (channel is not null && AdultContent.IsAdult(channel));
         Play(new ChannelRow(this, model));
     }
 }

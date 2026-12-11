@@ -351,14 +351,10 @@ public static class HomeTests
             Assert.True(env.Lib.Personal.Any(p => p.Name == "Erotiek TV"), "in je lijst blijft het gewoon staan");
         });
 
-        yield return T("erotiek: de instelling zet het tonen weer aan", () =>
+        yield return T("erotiek: staat nooit bij verder kijken, ook niet als de instelling het tonen aanzet", () =>
         {
             using var env = Create(hideAdult: false);
             WatchMovie(env, "[X][Studio] Een titel", minutesAgo: 1);
-            env.Home.Refresh();
-            Assert.Sequence(new[] { "[X][Studio] Een titel" }, Titles(env.Home));
-
-            env.Settings.Current.HideAdultOnHome = true;
             env.Home.Refresh();
             Assert.False(env.Home.HasHero);
         });

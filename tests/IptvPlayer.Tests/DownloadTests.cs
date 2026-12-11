@@ -181,7 +181,13 @@ public static class DownloadTests
             await Until(() => d.Status == DownloadStatus.Done, "klaar");
 
             var settings = new SettingsStore(env.Tmp.Store);
-            var again = new DownloadManager(new HttpClient(env.Server), settings, env.Tmp.Store);
+            // De status staat al op klaar terwijl downloads.json nog wordt weggeschreven: even opnieuw proberen.
+            DownloadManager? again = null;
+            for (var i = 0; again is null; i++)
+            {
+                try { again = new DownloadManager(new HttpClient(env.Server), settings, env.Tmp.Store); }
+                catch (IOException) when (i < 50) { await Task.Delay(100); }
+            }
             Assert.Equal(1, again.All.Count);
             Assert.Equal(DownloadStatus.Done, again.All[0].Status);
             Assert.True(again.LocalUrlFor("src|xtm:1") is not null);

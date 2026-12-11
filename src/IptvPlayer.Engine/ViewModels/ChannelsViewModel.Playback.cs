@@ -110,9 +110,11 @@ public sealed partial class ChannelsViewModel
         {
             SetMode(PlayMode.Movie);
             _watchKey = row.Model.Id;
+            _noProgress = _recordingAdult || AdultContent.IsAdult(row.Model);
+            _recordingAdult = false;
             _vodTitle = row.Name;
             _vodDescription = row.Info;
-            var resume = _watch.GetResumePoint(_watchKey);
+            var resume = _noProgress ? 0 : _watch.GetResumePoint(_watchKey);
             _lastSavedMs = resume;
             _player.Play(_downloads?.LocalUrlFor(_watchKey) ?? row.Model.Url, row.Name, resume); // gedownload? dan van de schijf
             StatusText = (resume > 0 ? $"{row.Name} – verder bij {TimeText.Format(resume)}" : row.Name) +
@@ -318,9 +320,13 @@ public sealed partial class ChannelsViewModel
         Raise(nameof(IsPaused));
     }
 
+    // Erotiek laat geen voortgang achter: niet bewaard, niet hervat.
+    private bool _noProgress;
+    private bool _recordingAdult;
+
     private void SaveProgress()
     {
-        if (_watchKey is null || _lengthMs <= 0) return;
+        if (_watchKey is null || _lengthMs <= 0 || _noProgress) return;
         _watch.Save(_watchKey, _positionMs, _lengthMs, _utcNow(), CurrentEpisodeMeta());
         _lastSavedMs = _positionMs;
     }
@@ -338,7 +344,7 @@ public sealed partial class ChannelsViewModel
         {
             case PlayMode.Movie:
             case PlayMode.Episode:
-                if (_watchKey is not null && _lengthMs > 0)
+                if (_watchKey is not null && _lengthMs > 0 && !_noProgress)
                     _watch.Save(_watchKey, _lengthMs, _lengthMs, _utcNow(), CurrentEpisodeMeta()); // uitgekeken: telt als bekeken
                 _positionSeen = false;
                 RefreshWatchState();
