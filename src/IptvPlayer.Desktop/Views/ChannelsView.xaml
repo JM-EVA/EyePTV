@@ -102,7 +102,7 @@
 
         <!-- Zijbalk: persoonlijke lijst -->
         <Border Grid.Column="0" Width="340" Background="{StaticResource PanelBrush}"
-                Visibility="{Binding ShowChrome, Converter={StaticResource BoolToVis}}">
+                Visibility="{Binding ShowSidePanels, Converter={StaticResource BoolToVis}}">
             <Grid Margin="12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -492,6 +492,15 @@
 
                     <DockPanel LastChildFill="True">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleTheaterCommand}" Margin="0,0,4,0"
+                                    ToolTip="Theatermodus (T): groot beeld, menu links blijft zichtbaar">
+                                <Viewbox Width="16" Height="16">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"
+                                              StrokeLineJoin="Round" Data="M3,6 L21,6 L21,18 L3,18 Z"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Button>
                             <Button x:Name="PipButton" Style="{StaticResource SubtleButton}" Click="Pip_Click" Margin="0,0,4,0"
                                     ToolTip="Zwevend venster (beeld-in-beeld): blijft bovenop andere programma's, in grootte aan te passen">
                                 <Viewbox Width="16" Height="16">
@@ -534,7 +543,7 @@
 
             <!-- Programma-informatie en gids -->
             <Border Grid.Row="2" Background="{StaticResource PanelBrush}" Padding="16,8,16,12" Height="210"
-                    Visibility="{Binding ShowChrome, Converter={StaticResource BoolToVis}}">
+                    Visibility="{Binding ShowSidePanels, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>

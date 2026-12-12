@@ -44,6 +44,19 @@ public static class BrowseTests
             Assert.True(!vm.ShowBrowse, "een titel kiezen opent de speler");
         });
 
+        yield return T("theatermodus verbergt de zijpanelen alleen als er iets speelt", () =>
+        {
+            var (tmp, vm, _) = Create();
+            using var _t = tmp;
+            vm.SelectKind(ContentKind.Movie);
+            vm.ToggleTheaterCommand.Execute(null);
+            Assert.True(vm.ShowSidePanels, "niets gekozen: lijst blijft");
+            vm.BrowseTitles[0].PlayCommand.Execute(null);
+            Assert.True(!vm.ShowSidePanels && vm.ShowChrome, "bediening blijft");
+            vm.ToggleTheaterCommand.Execute(null);
+            Assert.True(vm.ShowSidePanels);
+        });
+
         yield return T("zoeken filtert de posters", () =>
         {
             var (tmp, vm, _) = Create();

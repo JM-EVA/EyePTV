@@ -164,6 +164,16 @@ public partial class MainWindow : Window
             _vm.IsFullscreen = false;
             e.Handled = true;
         }
+        else if (e.Key == Key.Escape && _vm.IsChannelsActive && _vm.Channels.IsTheater)
+        {
+            _vm.Channels.IsTheater = false;
+            e.Handled = true;
+        }
+        else if (e.Key == Key.T && _vm.IsChannelsActive && !IsTyping(e.OriginalSource) && _vm.Channels.Current is not null)
+        {
+            _vm.Channels.IsTheater = !_vm.Channels.IsTheater;
+            e.Handled = true;
+        }
         else if (_vm.IsChannelsActive && !IsTyping(e.OriginalSource))
         {
             // Pauze en spoelen met het toetsenbord (ook in volledig scherm).

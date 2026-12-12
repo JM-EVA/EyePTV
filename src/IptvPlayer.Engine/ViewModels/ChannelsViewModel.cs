@@ -74,6 +74,7 @@ public sealed partial class ChannelsViewModel : ObservableObject
         StopCommand = new RelayCommand(Stop);
         ToggleMuteCommand = new RelayCommand(() => IsMuted = !IsMuted);
         ToggleFullscreenCommand = new RelayCommand(() => IsFullscreen = !IsFullscreen);
+        ToggleTheaterCommand = new RelayCommand(() => IsTheater = !IsTheater);
         TogglePauseCommand = new RelayCommand(TogglePause);
         SeekBackCommand = new RelayCommand(() => SeekRelative(-SeekStepMs));
         SeekForwardCommand = new RelayCommand(() => SeekRelative(+SeekStepMs));
@@ -224,6 +225,7 @@ public sealed partial class ChannelsViewModel : ObservableObject
             {
                 if (value is not null) _browsing = false;
                 Raise(nameof(ShowBrowse));
+                Raise(nameof(ShowSidePanels));
                 RaiseVideoState();
                 RaiseRecordingState();
             }
@@ -280,12 +282,28 @@ public sealed partial class ChannelsViewModel : ObservableObject
         get => _isFullscreen;
         set
         {
-            if (Set(ref _isFullscreen, value)) Raise(nameof(ShowChrome));
+            if (!Set(ref _isFullscreen, value)) return;
+            Raise(nameof(ShowChrome));
+            Raise(nameof(ShowSidePanels));
         }
     }
 
     /// <summary>In volledig scherm verbergen we lijst en menu.</summary>
     public bool ShowChrome => !_isFullscreen;
+
+    /// <summary>Theatermodus: het beeld vult het venster naast het menu; de lijst en de programma-informatie verdwijnen.</summary>
+    public bool IsTheater
+    {
+        get => _isTheater;
+        set
+        {
+            if (Set(ref _isTheater, value)) Raise(nameof(ShowSidePanels));
+        }
+    }
+    private bool _isTheater;
+
+    /// <summary>Lijst en programma-informatie: weg in volledig scherm, en in theatermodus zolang er iets gekozen is.</summary>
+    public bool ShowSidePanels => !_isFullscreen && !(_isTheater && _current is not null);
 
     public int Volume
     {
@@ -313,6 +331,7 @@ public sealed partial class ChannelsViewModel : ObservableObject
     public ICommand StopCommand { get; }
     public ICommand ToggleMuteCommand { get; }
     public ICommand ToggleFullscreenCommand { get; }
+    public ICommand ToggleTheaterCommand { get; }
     public ICommand TogglePauseCommand { get; }
     public ICommand SeekBackCommand { get; }
     public ICommand SeekForwardCommand { get; }
