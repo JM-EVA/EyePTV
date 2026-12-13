@@ -278,7 +278,7 @@ public sealed class HomeViewModel : ObservableObject
     private List<HomeCard> _allLiveCards = new();
 
     /// <summary>
-    /// Hoeveel kanaalkaarten er passen (de weergave zet dit bij elke venstergrootte: drie volle rijen, nooit meer dan
+    /// Hoeveel kanaalkaarten er passen (de weergave zet dit bij elke venstergrootte: twee rijen, nooit meer dan
     /// <see cref="MaxLiveCards"/>). Alleen voor de zichtbare kaarten worden beelden gemaakt.
     /// </summary>
     public int LiveLimit

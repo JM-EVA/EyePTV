@@ -210,7 +210,61 @@
             </Button>
         </DataTemplate>
 
-        <!-- Een plank met kaarten: kop en een rij die opzij scrolt -->
+        <!-- Ronde pijl aan de zijkant van een plank (een Geometry als Tag: een tekst zet TemplateBinding niet om) -->
+        <Geometry x:Key="ChevronLeft">M7,1 L1,7 L7,13</Geometry>
+        <Geometry x:Key="ChevronRight">M1,1 L7,7 L1,13</Geometry>
+        <Style x:Key="ShelfArrow" TargetType="Button">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Margin" Value="8,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse x:Name="Disc" Fill="#F2262629" Stroke="{StaticResource GlassBorderBrush}"/>
+                            <Path Data="{TemplateBinding Tag}" Stroke="White" StrokeThickness="2" Width="8" Height="14" Stretch="Uniform"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Disc" Property="Fill" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Disc" Property="Stroke" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Een plank: opzij bladeren met de pijlen; een pijl staat er alleen als er die kant op nog iets is -->
+        <Style x:Key="Shelf" TargetType="ScrollViewer">
+            <Setter Property="HorizontalScrollBarVisibility" Value="Hidden"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="Focusable" Value="False"/>
+            <EventSetter Event="ScrollChanged" Handler="Shelf_ScrollChanged"/>
+            <EventSetter Event="PreviewMouseWheel" Handler="Shelf_PreviewMouseWheel"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollViewer">
+                        <Grid Background="Transparent">
+                            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                            <Button x:Name="Back" Style="{StaticResource ShelfArrow}" HorizontalAlignment="Left" Tag="{StaticResource ChevronLeft}"
+                                    Click="ShelfBack_Click" ToolTip="Vorige" AutomationProperties.Name="Vorige"/>
+                            <Button x:Name="Forward" Style="{StaticResource ShelfArrow}" HorizontalAlignment="Right" Tag="{StaticResource ChevronRight}"
+                                    Click="ShelfForward_Click" ToolTip="Volgende" AutomationProperties.Name="Volgende"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Een plank met kaarten: kop en een rij die opzij bladert -->
         <Style x:Key="ShelfTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="20"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -241,22 +295,14 @@
                         </Grid.OpacityMask>
                         <Rectangle Fill="{StaticResource GlassBrush}"/>
 
-                        <!-- Achtergrond: de poster, groot en wazig, met een donker verloop voor de tekst -->
+                        <!-- Achtergrond: de poster, groot en wazig. Geen verloop erover: op een breed scherm gaf dat blokkige banden.
+                             De negatieve marge houdt de vervagende randen van de waas buiten beeld. -->
                         <Image Source="{Binding Hero.ImageUrl, Converter={StaticResource UrlToImage}, ConverterParameter=400, IsAsync=True}"
-                               Stretch="UniformToFill" Opacity="0.55">
+                               Stretch="UniformToFill" Opacity="0.3" Margin="-48">
                             <Image.Effect>
-                                <BlurEffect Radius="48" RenderingBias="Performance"/>
+                                <BlurEffect Radius="48" RenderingBias="Quality"/>
                             </Image.Effect>
                         </Image>
-                        <Rectangle>
-                            <Rectangle.Fill>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#990E0E10" Offset="0"/>
-                                    <GradientStop Color="#590E0E10" Offset="0.5"/>
-                                    <GradientStop Color="#1A0E0E10" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
 
                         <!-- Met "verder kijken" -->
                         <Grid Margin="40,32" Visibility="{Binding HasHero, Converter={StaticResource BoolToVis}}">
@@ -333,8 +379,7 @@
                 </Grid>
 
                 <!-- De rest van "verder kijken": hoge posters naast het grote vlak -->
-                <ScrollViewer Grid.Column="1" MaxWidth="720" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
-                              PreviewMouseWheel="Shelf_PreviewMouseWheel"
+                <ScrollViewer Grid.Column="1" MaxWidth="720" Style="{StaticResource Shelf}"
                               Visibility="{Binding HasContinue, Converter={StaticResource BoolToVis}}">
                     <ItemsControl ItemsSource="{Binding ContinueItems}" ItemTemplate="{StaticResource PosterCard}">
                         <ItemsControl.ItemsPanel>
@@ -351,13 +396,24 @@
                 </ScrollViewer>
             </Grid>
 
+            <!-- Zenders -->
+            <StackPanel Visibility="{Binding HasLive, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding LiveTitle}" Style="{StaticResource ShelfTitle}"/>
+                <!-- Twee rijen; hoeveel kaarten naast elkaar passen hangt van de breedte af -->
+                <ItemsControl x:Name="LiveGrid" ItemsSource="{Binding LiveItems}" ItemTemplate="{StaticResource WideCard}" SizeChanged="LiveGrid_SizeChanged">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+
             <!-- Films -->
             <StackPanel Visibility="{Binding HasMovies, Converter={StaticResource BoolToVis}}">
                 <StackPanel Orientation="Horizontal" Margin="8,28,0,8">
                     <TextBlock Text="Films" Style="{StaticResource ShelfTitle}" Margin="0" VerticalAlignment="Center"/>
                     <Button Style="{StaticResource PillButton}" Content="Alles  ›" Command="{Binding MoviesCommand}" Margin="16,0,0,0" Padding="12,4" FontSize="12"/>
                 </StackPanel>
-                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="Shelf_PreviewMouseWheel">
+                <ScrollViewer Style="{StaticResource Shelf}">
                     <ItemsControl ItemsSource="{Binding MovieItems}" ItemTemplate="{StaticResource PosterCard}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
@@ -372,7 +428,7 @@
                     <TextBlock Text="Series" Style="{StaticResource ShelfTitle}" Margin="0" VerticalAlignment="Center"/>
                     <Button Style="{StaticResource PillButton}" Content="Alles  ›" Command="{Binding SeriesCommand}" Margin="16,0,0,0" Padding="12,4" FontSize="12"/>
                 </StackPanel>
-                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="Shelf_PreviewMouseWheel">
+                <ScrollViewer Style="{StaticResource Shelf}">
                     <ItemsControl ItemsSource="{Binding SeriesItems}" ItemTemplate="{StaticResource PosterCard}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
@@ -381,21 +437,10 @@
                 </ScrollViewer>
             </StackPanel>
 
-            <!-- Zenders -->
-            <StackPanel Visibility="{Binding HasLive, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="{Binding LiveTitle}" Style="{StaticResource ShelfTitle}"/>
-                <!-- Een raster onder elkaar (max. 20), scrollen doet de hele pagina -->
-                <ItemsControl x:Name="LiveGrid" ItemsSource="{Binding LiveItems}" ItemTemplate="{StaticResource WideCard}" SizeChanged="LiveGrid_SizeChanged">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-            </StackPanel>
-
             <!-- Opnames -->
             <StackPanel Visibility="{Binding HasRecordings, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="Je opnames" Style="{StaticResource ShelfTitle}"/>
-                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="Shelf_PreviewMouseWheel">
+                <ScrollViewer Style="{StaticResource Shelf}">
                     <ItemsControl ItemsSource="{Binding RecentRecordings}" ItemTemplate="{StaticResource WideCard}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>

@@ -20,26 +20,19 @@ public partial class HomeView : UserControl
         // Verlaat je het beginscherm (bijvoorbeeld doordat je een kanaal opent), dan moet de meekijk-verbinding direct dicht.
         IsVisibleChanged += (_, _) => { if (!IsVisible) StopHover(); };
         Unloaded += (_, _) => StopHover();
-        SizeChanged += (_, _) => UpdateLiveLimit();
         DataContextChanged += (_, _) => UpdateLiveLimit();
     }
 
-    private const double CardSlotWidth = 260; // kaart van 250 plus 10 ruimte
-    private const double CardRowHeight = 215; // kaart van ongeveer 205 plus ruimte
+    private const double CardSlotWidth = 282; // kaart van 250, plus 20 rand van de knop en 12 ruimte
+    private const int LiveRows = 2;
 
-    /// <summary>
-    /// Het raster toont alleen volle rijen, nooit meer dan 33 kaarten. Een kleiner venster (smaller of lager) geeft
-    /// dus minder kaarten.
-    /// </summary>
+    /// <summary>Altijd twee rijen zenders; een breder venster toont er meer naast elkaar.</summary>
     private void LiveGrid_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateLiveLimit();
 
     private void UpdateLiveLimit()
     {
-        if (DataContext is not HomeViewModel home || !IsVisible || LiveGrid.ActualWidth <= 0 || ActualHeight <= 0) return;
-        var columns = Math.Max(1, (int)(LiveGrid.ActualWidth / CardSlotWidth));
-        var rowsByHeight = Math.Max(2, (int)(ActualHeight / CardRowHeight));
-        var rows = Math.Max(1, Math.Min(rowsByHeight, HomeViewModel.MaxLiveCards / columns));
-        home.LiveLimit = columns * rows;
+        if (DataContext is not HomeViewModel home || !IsVisible || LiveGrid.ActualWidth <= 0) return;
+        home.LiveLimit = LiveRows * Math.Max(1, (int)(LiveGrid.ActualWidth / CardSlotWidth));
     }
 
     /// <summary>Wijs je een kanaalkaart aan, dan kijkt de kaart na even wachten live mee (zonder geluid).</summary>
@@ -109,6 +102,32 @@ public partial class HomeView : UserControl
         menu.PlacementTarget = button;
         menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
         menu.IsOpen = true;
+    }
+
+    /// <summary>Laat de pijlen van een plank alleen zien als er die kant op nog iets is.</summary>
+    private void Shelf_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (sender is not ScrollViewer shelf) return;
+        Show("Back", shelf.HorizontalOffset > 1);
+        Show("Forward", shelf.HorizontalOffset < shelf.ScrollableWidth - 1);
+
+        void Show(string name, bool visible)
+        {
+            if (shelf.Template.FindName(name, shelf) is Button arrow) arrow.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private void ShelfBack_Click(object sender, RoutedEventArgs e) => Page(sender, -1);
+
+    private void ShelfForward_Click(object sender, RoutedEventArgs e) => Page(sender, 1);
+
+    /// <summary>Bladert één schermbreedte aan hele kaarten verder.</summary>
+    private static void Page(object sender, int direction)
+    {
+        if (sender is not Button { TemplatedParent: ScrollViewer { Content: ItemsControl { Items.Count: > 0 } items } shelf }) return;
+        var card = shelf.ExtentWidth / items.Items.Count;
+        var step = Math.Max(1, Math.Floor(shelf.ViewportWidth / card)) * card;
+        shelf.ScrollToHorizontalOffset(shelf.HorizontalOffset + direction * step);
     }
 
     /// <summary>
