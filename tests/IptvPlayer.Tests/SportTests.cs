@@ -35,6 +35,7 @@ public static class SportTests
                 new("k:1", "NPO 1", "NL", "http://srv.test/1.ts", EpgId: "npo1", Kind: ContentKind.Live),
                 new("k:2", "ESPN", "NL", "http://srv.test/2.ts", EpgId: "espn", Kind: ContentKind.Live),
                 new("k:3", "Sport Extra", "NL", "http://srv.test/3.ts", Kind: ContentKind.Live),
+                new("k:4", "ESPN HD", "NL", "http://srv.test/4.ts", EpgId: "espn", Kind: ContentKind.Live), // zelfde zender
             };
             lib.CommitSelection(src.Id, cat, cat.Select(c => c.Key), cat.Select(c => c.Key));
             var epg = new EpgService(new HttpClient(new FakeHandler()), tmp.Store);

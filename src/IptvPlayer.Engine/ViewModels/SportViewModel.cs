@@ -83,7 +83,7 @@ public sealed class SportViewModel : ObservableObject
 
         bool Matches(params string?[] texts) => term.Length == 0 || texts.Any(t => t is not null && TextUtil.ContainsLoose(t, term));
 
-        foreach (var ch in _library.Ordered().Where(p => p.Kind == ContentKind.Live))
+        foreach (var ch in OnePerChannel())
         {
             var sportChannel = Sport.IsSportChannel(ch);
             if (_epg.Data.Resolve(ch) is null)
@@ -126,6 +126,17 @@ public sealed class SportViewModel : ObservableObject
         foreach (var name in new[] { nameof(Now), nameof(Upcoming), nameof(WithoutGuide), nameof(HasNow), nameof(HasUpcoming), nameof(HasWithoutGuide), nameof(IsEmpty) })
             Raise(name);
     }
+
+    /// <summary>
+    /// Elke zender één keer (HD, 4K en dubbele regels tellen als dezelfde): een favoriet gaat voor, dan een met gids.
+    /// "+1" en dergelijke blijven aparte zenders.
+    /// </summary>
+    private IEnumerable<PersonalChannel> OnePerChannel() =>
+        _library.Ordered().Where(p => p.Kind == ContentKind.Live)
+            .GroupBy(p => ChannelsViewModel.ChannelKey(p.DisplayName) is { Length: > 0 } key
+                ? key + (p.DisplayName.Contains('+') ? "+" : "")
+                : p.Id)
+            .Select(g => g.OrderByDescending(p => p.IsFavorite).ThenByDescending(p => _epg.Data.Resolve(p) is not null).First());
 
     /// <summary>Elke halve minuut: alleen opnieuw opbouwen als er iets is begonnen of afgelopen (anders springt de lijst).</summary>
     public void Tick()
