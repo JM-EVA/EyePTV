@@ -64,7 +64,7 @@ public sealed record HomeTile(string Title, string Subtitle, ICommand Command, s
 public sealed class HomeViewModel : ObservableObject
 {
     private const int MaxContinue = 20;
-    private const int MaxShelf = 24; // posters per plank (films, series)
+    private const int MaxShelf = 80; // posters per plank (films, series): ook op een heel breed scherm meerdere keren bladeren
 
     private readonly Library _library;
     private readonly WatchStore _watch;
