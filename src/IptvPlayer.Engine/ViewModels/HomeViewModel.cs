@@ -60,14 +60,12 @@ public sealed record HomeTile(string Title, string Subtitle, ICommand Command, s
 /// <summary>
 /// Het beginscherm (in de stijl van Apple TV): vooraan wat je verder kunt kijken, daarna wat er nu op is,
 /// je opnames en grote tegels om naar Kanalen, Films, Series en de Gids te gaan.
-/// Erotiek wordt hier standaard niet getoond (zie <see cref="AdultContent"/>).
 /// </summary>
 public sealed class HomeViewModel : ObservableObject
 {
     private const int MaxContinue = 20;
     private const int MaxShelf = 24; // posters per plank (films, series)
 
-    private readonly AdultLock? _lock;
     private readonly Library _library;
     private readonly WatchStore _watch;
     private readonly EpgService _epg;
@@ -92,10 +90,8 @@ public sealed class HomeViewModel : ObservableObject
     private string _greeting = "";
 
     public HomeViewModel(Library library, WatchStore watch, EpgService epg, RecordingManager? recordings, ChannelsViewModel channels,
-        Action showPlayer, Action<ContentKind> showKind, Action showGuide, Func<DateTime>? utcNow = null, SettingsStore? settings = null, IThumbnailService? thumbnails = null,
-        AdultLock? adultLock = null)
+        Action showPlayer, Action<ContentKind> showKind, Action showGuide, Func<DateTime>? utcNow = null, SettingsStore? settings = null, IThumbnailService? thumbnails = null)
     {
-        _lock = adultLock;
         _thumbnails = thumbnails;
         _library = library;
         _watch = watch;
@@ -146,9 +142,6 @@ public sealed class HomeViewModel : ObservableObject
     /// <summary>Er is nog niets in je lijst: dan wijzen we naar Bron toevoegen.</summary>
     public bool IsEmptyLibrary => _library.Personal.Count == 0;
 
-    // Met een slot (de app) bepaalt de pincode of erotiek zichtbaar is; zonder slot de oude instelling.
-    private bool HideAdult => _lock is { } l ? !l.IsUnlocked : _settings?.Current.HideAdultOnHome ?? true;
-
     // ---- Opbouwen ----
 
     /// <summary>Wordt aangeroepen als je naar het beginscherm gaat (en na wijzigingen in je lijst).</summary>
@@ -175,7 +168,6 @@ public sealed class HomeViewModel : ObservableObject
     {
         var cards = new List<HomeCard>();
         var seenSeries = new HashSet<string>();
-        // Erotiek hoort nooit bij "verder kijken", ook niet als het slot open staat.
         foreach (var (key, e) in _watch.InProgress())
         {
             var left = Math.Max(0, e.LengthMs - e.PositionMs);
@@ -187,7 +179,6 @@ public sealed class HomeViewModel : ObservableObject
                 if (!seenSeries.Add(seriesId)) continue; // per serie alleen de laatste aflevering
                 var series = _library.Personal.FirstOrDefault(p => p.Id == seriesId && p.Kind == ContentKind.Series);
                 if (series is null || e.EpisodeId is null) continue;
-                if (AdultContent.IsAdult(series)) continue;
 
                 var episodeId = e.EpisodeId;
                 var sub = $"S{e.Season} A{e.Number} · {e.EpisodeTitle} · {remaining}";
@@ -201,7 +192,6 @@ public sealed class HomeViewModel : ObservableObject
                 var id = key[(ChannelsViewModel.RecordingsSourceId.Length + 1)..];
                 var rec = _recordings?.Find(id);
                 if (rec?.FilePath is null || !File.Exists(rec.FilePath)) continue;
-                if (IsAdultRecording(rec)) continue;
 
                 var k = key;
                 cards.Add(new HomeCard(rec.Title, $"{rec.ChannelName} · {remaining}", rec.LogoUrl, "OPNAME",
@@ -213,7 +203,6 @@ public sealed class HomeViewModel : ObservableObject
             {
                 var movie = _library.Personal.FirstOrDefault(p => p.Id == key && p.Kind == ContentKind.Movie);
                 if (movie is null) continue;
-                if (AdultContent.IsAdult(movie)) continue;
 
                 var k = key;
                 cards.Add(new HomeCard(movie.DisplayName, remaining, movie.LogoUrl, "FILM",
@@ -237,19 +226,12 @@ public sealed class HomeViewModel : ObservableObject
 
     private List<HomeCard> Shelf(ContentKind kind, string badge, Action<PersonalChannel> open)
     {
-        var hide = HideAdult;
         return _library.Ordered()
-            .Where(p => p.Kind == kind && !(hide && AdultContent.IsAdult(p)))
+            .Where(p => p.Kind == kind)
             .OrderByDescending(p => p.IsFavorite) // stabiel: binnen favorieten/overig blijft de lijstvolgorde
             .Take(MaxShelf)
             .Select(p => new HomeCard(p.DisplayName, p.Group, p.LogoUrl, badge, new RelayCommand(() => open(p))))
             .ToList();
-    }
-
-    private bool IsAdultRecording(Recording rec)
-    {
-        var channel = _library.Personal.FirstOrDefault(p => p.Id == rec.ChannelId);
-        return AdultContent.IsAdult(channel?.Group, rec.Title) || (channel is not null && AdultContent.IsAdult(channel));
     }
 
     private async void OpenEpisode(PersonalChannel series, string episodeId)
@@ -265,7 +247,7 @@ public sealed class HomeViewModel : ObservableObject
     private void BuildLive()
     {
         var now = _utcNow();
-        var live = _library.Ordered().Where(p => p.Kind == ContentKind.Live && !(HideAdult && AdultContent.IsAdult(p))).ToList();
+        var live = _library.Ordered().Where(p => p.Kind == ContentKind.Live).ToList();
         var favorites = live.Where(p => p.IsFavorite).ToList();
         var pick = favorites.Count > 0 ? favorites : live;
         LiveTitle = favorites.Count > 0 ? "Je favoriete zenders" : "Nu op tv";
@@ -417,10 +399,8 @@ public sealed class HomeViewModel : ObservableObject
             return;
         }
 
-        var hide = HideAdult;
         RecentRecordings = _recordings.All
             .Where(r => r.Status == RecordingStatus.Done && r.Bytes > 0 && r.FilePath is { } f && File.Exists(f))
-            .Where(r => !(hide && IsAdultRecording(r)))
             .Take(12)
             .Select(r => new HomeCard(r.Title, $"{r.ChannelName} · {r.StartUtc.ToLocalTime():d MMM HH:mm}", r.LogoUrl, "OPNAME",
                 new RelayCommand(() => { _showPlayer(); _channels.PlayRecording(r); }), landscape: true))

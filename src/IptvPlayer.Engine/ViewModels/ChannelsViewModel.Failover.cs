@@ -55,7 +55,7 @@ public sealed partial class ChannelsViewModel
     {
         var key = ChannelKey(row.Model.Name);
         var options = _library.Ordered()
-            .Where(p => p.Kind == ContentKind.Live && p.Id != row.Model.Id && !_lock.Hides(p))
+            .Where(p => p.Kind == ContentKind.Live && p.Id != row.Model.Id)
             .Select(p => new ChannelChoice(p.Id, p.DisplayName, p.Group, key.Length > 0 && ChannelKey(p.Name) == key))
             .OrderByDescending(o => o.Suggested)
             .ToList();

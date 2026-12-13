@@ -169,8 +169,7 @@ public sealed partial class ChannelsViewModel
         _vodTitle = $"{series.Name} – S{episode.Season} A{episode.Number}: {episode.Title}";
         _vodDescription = episode.Plot ?? series.Info;
 
-        _noProgress = AdultContent.IsAdult(series.Model);
-        var resume = _noProgress ? 0 : _watch.GetResumePoint(_watchKey);
+        var resume = _watch.GetResumePoint(_watchKey);
         _lastSavedMs = resume;
         _player.Play(_downloads?.LocalUrlFor(_watchKey) ?? episode.Url, _vodTitle, resume);
         StatusText = resume > 0 ? $"{_vodTitle} – verder bij {TimeText.Format(resume)}" : _vodTitle;

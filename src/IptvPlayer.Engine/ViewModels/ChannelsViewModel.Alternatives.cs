@@ -97,7 +97,6 @@ public sealed partial class ChannelsViewModel
         void Add(Channel c)
         {
             if (c.Kind != ContentKind.Live || !PlayableUrl.IsAllowed(c.Url) || !seen.Add(c.Url)) return;
-            if (!_lock.IsUnlocked && AdultContent.IsAdult(c.Group, c.Name)) return;
             result.Add(new StreamOption(OptionTitle(c.Name, c.Group), c.Url));
         }
 

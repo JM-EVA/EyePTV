@@ -22,19 +22,17 @@ public sealed class SportViewModel : ObservableObject
 
     private readonly Library _library;
     private readonly EpgService _epg;
-    private readonly AdultLock _lock;
     private readonly Func<DateTime> _utcNow;
     private string _selectedCategory = All;
     private string _searchText = "";
     private DateTime _nextChange = DateTime.MaxValue;
 
     public SportViewModel(Library library, EpgService epg, GuideViewModel guide, Func<DateTime>? utcNow = null,
-        AdultLock? adultLock = null, ReminderManager? reminders = null)
+        ReminderManager? reminders = null)
     {
         _library = library;
         _epg = epg;
         Guide = guide;
-        _lock = adultLock ?? AdultLock.Open();
         _utcNow = utcNow ?? (() => DateTime.UtcNow);
         if (reminders is not null)
             reminders.Changed += () =>
@@ -85,7 +83,7 @@ public sealed class SportViewModel : ObservableObject
 
         bool Matches(params string?[] texts) => term.Length == 0 || texts.Any(t => t is not null && TextUtil.ContainsLoose(t, term));
 
-        foreach (var ch in _library.Ordered().Where(p => p.Kind == ContentKind.Live && !_lock.Hides(p)))
+        foreach (var ch in _library.Ordered().Where(p => p.Kind == ContentKind.Live))
         {
             var sportChannel = Sport.IsSportChannel(ch);
             if (_epg.Data.Resolve(ch) is null)

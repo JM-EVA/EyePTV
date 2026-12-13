@@ -185,6 +185,9 @@ public sealed class SourceState
 
     /// <summary>Hoeveel items per soort nieuw zijn (niet in <see cref="KnownKeys"/>), bij het synchroniseren bijgehouden. Null = nog niet bekend.</summary>
     public Dictionary<ContentKind, int>? PendingNewByKind { get; set; }
+
+    /// <summary>De bewaarde tellers zijn al eens opnieuw opgebouwd zonder erotiek.</summary>
+    public bool AdultRemoved { get; set; }
 }
 
 /// <param name="Warnings">Meldingen voor de gebruiker, bijv. "films konden niet worden opgehaald".</param>

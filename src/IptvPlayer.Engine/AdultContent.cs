@@ -3,8 +3,9 @@ using System.Text.RegularExpressions;
 namespace IptvPlayer.Engine;
 
 /// <summary>
-/// Herkent erotiek aan de naam van de groep ("18| FOR ADULTS", "XXX") of de titel ("[X][Studio] Titel"),
-/// zodat het niet op het beginscherm verschijnt. Bewust voorzichtig met losse woorden in titels
+/// Herkent erotiek aan de naam van de groep ("18| FOR ADULTS", "XXX") of de titel ("[X][Studio] Titel").
+/// De app laat die nergens toe: <see cref="Library"/> gooit ze weg bij het ophalen en bij het lezen van bewaarde bestanden.
+/// Bewust voorzichtig met losse woorden in titels
 /// (een serie als "Sex Education" of "Adult Swim" is geen erotiek).
 /// </summary>
 public static class AdultContent
@@ -21,4 +22,6 @@ public static class AdultContent
         (!string.IsNullOrEmpty(group) && GroupRx.IsMatch(group)) || (!string.IsNullOrEmpty(name) && TitleRx.IsMatch(name));
 
     public static bool IsAdult(PersonalChannel channel) => IsAdult(channel.Group, channel.Name);
+
+    public static bool IsAdult(Channel channel) => IsAdult(channel.Group, channel.Name);
 }

@@ -128,7 +128,7 @@ public sealed partial class GuideViewModel
 
     private void BuildGroups()
     {
-        var groups = _library.Personal.Where(p => p.Kind == ContentKind.Live && !_lock.Hides(p) && p.Group.Length > 0)
+        var groups = _library.Personal.Where(p => p.Kind == ContentKind.Live && p.Group.Length > 0)
             .Select(p => p.Group).Distinct().OrderBy(g => g, StringComparer.OrdinalIgnoreCase).Prepend(AllGroups).ToList();
         if (!groups.Contains(_selectedGroup)) { _selectedGroup = AllGroups; Raise(nameof(SelectedGroup)); }
         if (!groups.SequenceEqual(_groups)) Groups = groups;
@@ -264,7 +264,7 @@ public sealed partial class GuideViewModel
     private void Search()
     {
         if (!IsSearching) { Hits = Array.Empty<GuideHitRow>(); return; }
-        var channels = _library.Ordered().Where(p => p.Kind == ContentKind.Live && !_lock.Hides(p));
+        var channels = _library.Ordered().Where(p => p.Kind == ContentKind.Live);
         // Wat al afgelopen is, laten we weg tenzij het terug te kijken is.
         var hits = GuideGrid.Search(channels, _epg.Data, _programmeQuery, _utcNow().AddDays(-14));
         var now = _utcNow();

@@ -33,7 +33,6 @@ public sealed partial class ChannelsViewModel : ObservableObject
     private ContentKind _selectedKind = ContentKind.Live;
     private bool _kindChosen; // de gebruiker koos zelf een soort in het menu: dan schakelen we niet meer automatisch
     private readonly int[] _kindCounts = new int[3];
-    private readonly AdultLock _lock;
     private ChannelRow? _current;
     private string _statusText = "Kies een zender om te kijken.";
     private string? _nowTitle;
@@ -47,12 +46,10 @@ public sealed partial class ChannelsViewModel : ObservableObject
 
     public ChannelsViewModel(Library library, EpgService epg, IPlayerService player, IDialogService dialogs,
         Func<DateTime>? utcNow = null, XtreamClient? xtream = null, WatchStore? watch = null,
-        SettingsStore? settings = null, RecordingManager? recordings = null, AdultLock? adultLock = null,
+        SettingsStore? settings = null, RecordingManager? recordings = null,
         DownloadManager? downloads = null)
     {
         _downloads = downloads;
-        _lock = adultLock ?? AdultLock.Open();
-        _lock.Changed += OnLockChanged;
         _settings = settings;
         _recordings = recordings;
         _library = library;
@@ -400,18 +397,6 @@ public sealed partial class ChannelsViewModel : ObservableObject
         if (Current?.Model.Id == row.Model.Id && !ReferenceEquals(Current, row)) Current.NameChanged();
     }
 
-    /// <summary>Na vergrendelen verdwijnt erotiek uit de lijsten, en stopt wat daarvan nog speelt.</summary>
-    private void OnLockChanged()
-    {
-        if (Current is { } playing && _lock.Hides(playing.Model))
-        {
-            if (_openSeries?.Model.Id == playing.Model.Id) CloseSeries();
-            Stop();
-        }
-        if (_openSeries is { } open && _lock.Hides(open.Model)) CloseSeries();
-        Reload();
-    }
-
     internal void SetFavorite(ChannelRow row, bool value)
     {
         // Geen volledige herbouw van de lijst (dan springt de scrollpositie naar boven), tenzij het filter dat nodig heeft.
@@ -431,7 +416,7 @@ public sealed partial class ChannelsViewModel : ObservableObject
     /// <summary>Bouwt de lijst opnieuw op (na wijziging van lijst, filter of EPG).</summary>
     public void Reload()
     {
-        var everything = _library.Ordered().Where(p => !_lock.Hides(p)).ToList();
+        var everything = _library.Ordered().ToList();
 
         // Tabbladen: alleen soorten waarvan er iets in de lijst staat.
         var kinds = everything.Select(p => p.Kind).Distinct().OrderBy(k => (int)k).ToList();

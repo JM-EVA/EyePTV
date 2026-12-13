@@ -73,18 +73,15 @@ public sealed class DownloadsViewModel : ObservableObject
     private readonly DownloadManager _manager;
     private readonly IDialogService? _dialogs;
     private readonly Action<DownloadItem>? _play;
-    private readonly AdultLock? _lock;
     private readonly Dictionary<string, DownloadRow> _rows = new();
     private IReadOnlyList<DownloadRow> _list = Array.Empty<DownloadRow>();
 
-    public DownloadsViewModel(DownloadManager manager, IDialogService? dialogs, Action<DownloadItem>? play, AdultLock? adultLock = null)
+    public DownloadsViewModel(DownloadManager manager, IDialogService? dialogs, Action<DownloadItem>? play)
     {
         _manager = manager;
         _dialogs = dialogs;
         _play = play;
-        _lock = adultLock;
         _manager.Changed += Refresh;
-        if (_lock is not null) _lock.Changed += Refresh;
         Refresh();
     }
 
@@ -108,7 +105,7 @@ public sealed class DownloadsViewModel : ObservableObject
 
     public void Refresh()
     {
-        var all = _lock is null ? _manager.All : _manager.All.Where(d => !_lock.HidesDownload(d)).ToList();
+        var all = _manager.All;
         var ids = new HashSet<string>(all.Select(d => d.Id));
         foreach (var gone in _rows.Keys.Where(k => !ids.Contains(k)).ToList()) _rows.Remove(gone);
 

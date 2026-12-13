@@ -13,7 +13,6 @@ public static class AlternativesTests
         public required TempStore Tmp { get; init; }
         public required FakePlayer Player { get; init; }
         public required ChannelsViewModel Vm { get; init; }
-        public required AdultLock Lock { get; init; }
         public void Dispose() => Tmp.Dispose();
     }
 
@@ -44,9 +43,8 @@ public static class AlternativesTests
         var player = new FakePlayer();
         var epg = new EpgService(new HttpClient(new FakeHandler()), tmp.Store);
         var settings = new SettingsStore(tmp.Store);
-        var adult = new AdultLock(settings);
-        var vm = new ChannelsViewModel(lib, epg, player, new FakeDialogs(), settings: settings, adultLock: adult);
-        return new Env { Tmp = tmp, Player = player, Vm = vm, Lock = adult };
+        var vm = new ChannelsViewModel(lib, epg, player, new FakeDialogs(), settings: settings);
+        return new Env { Tmp = tmp, Player = player, Vm = vm };
     }
 
     private static async Task Until(Func<bool> condition, string what, int timeoutMs = 5000)
@@ -101,17 +99,6 @@ public static class AlternativesTests
 
             env.Player.End(); // de stream valt weg: meteen opnieuw
             Assert.Equal(Url("NPO 1 FHD [backup]"), env.Player.Played.Last(), "niet terug naar de oorspronkelijke");
-        });
-
-        yield return TA("erotiek verschijnt alleen als alternatief na ontgrendelen; bij stoppen zijn er geen", async () =>
-        {
-            using var env = await CreateAsync();
-            env.Lock.TryUnlock("0000");
-            env.Vm.Rows.First(r => r.Name == "NPO 1").PlayCommand.Execute(null);
-            await Until(() => env.Vm.Alternatives.Any(a => a.Url == Url("Npo-1")), "inclusief de erotiekgroep");
-
-            env.Vm.Stop();
-            Assert.False(env.Vm.HasAlternatives, "niets speelt");
         });
 
         yield return TA("tv's kunnen meestal geen 4K: een 4K-zender gaat bij casten vanzelf naar de HD-versie", async () =>

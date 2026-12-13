@@ -95,7 +95,6 @@ public sealed class GuideProgrammeRow : ObservableObject
 /// </summary>
 public sealed partial class GuideViewModel : ObservableObject
 {
-    private readonly AdultLock _lock;
     private readonly Library _library;
     private readonly EpgService _epg;
     private readonly RecordingManager? _recordings;
@@ -114,10 +113,9 @@ public sealed partial class GuideViewModel : ObservableObject
     private string? _message;
 
     public GuideViewModel(Library library, EpgService epg, RecordingManager? recordings, ChannelsViewModel channels, Action showPlayer,
-        Func<DateTime>? utcNow = null, AdultLock? adultLock = null, ReminderManager? reminders = null)
+        Func<DateTime>? utcNow = null, ReminderManager? reminders = null)
     {
         _reminders = reminders;
-        _lock = adultLock ?? AdultLock.Open();
         _library = library;
         _epg = epg;
         _recordings = recordings;
@@ -209,7 +207,7 @@ public sealed partial class GuideViewModel : ObservableObject
     private void BuildChannels()
     {
         var now = _utcNow();
-        IEnumerable<PersonalChannel> q = _library.Ordered().Where(p => p.Kind == ContentKind.Live && !_lock.Hides(p));
+        IEnumerable<PersonalChannel> q = _library.Ordered().Where(p => p.Kind == ContentKind.Live);
         if (_favoritesOnly) q = q.Where(p => p.IsFavorite);
         if (_selectedGroup != AllGroups) q = q.Where(p => p.Group == _selectedGroup);
         var term = _searchText.Trim();

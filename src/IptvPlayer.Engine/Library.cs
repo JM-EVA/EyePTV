@@ -69,7 +69,23 @@ public sealed class Library
         Personal = _store.Load(PersonalFile, () => new List<PersonalChannel>());
         foreach (var s in Sources)
             _states[s.Id] = _store.Load(StateFile(s.Id), () => new SourceState { SourceId = s.Id });
+        RemoveAdultFromStored();
         Renumber();
+    }
+
+    /// <summary>Een lijst van vóór het weren van erotiek: die zenders gaan er eenmalig uit, ook uit de bewaarde tellers.</summary>
+    private void RemoveAdultFromStored()
+    {
+        if (Personal.RemoveAll(AdultContent.IsAdult) > 0) SavePersonal();
+        foreach (var s in Sources)
+        {
+            var state = GetState(s.Id);
+            if (state.AdultRemoved) continue;
+            state.PendingNewByKind = null; // de aantallen worden opnieuw uit de (gefilterde) catalogus berekend
+            state.CatalogKindCounts = null;
+            state.AdultRemoved = true;
+            _store.Save(StateFile(s.Id), state, indented: false);
+        }
     }
 
     private static string StateFile(string id) => $"state-{id}.json";
@@ -118,7 +134,7 @@ public sealed class Library
     public Catalog? LoadCatalog(string sourceId)
     {
         var dto = _store.Load<CatalogDto?>(CatalogFile(sourceId), () => null);
-        return dto is null ? null : new Catalog(dto.Channels, dto.EpgUrl);
+        return dto is null ? null : new Catalog(dto.Channels.Where(c => !AdultContent.IsAdult(c)).ToList(), dto.EpgUrl);
     }
 
     private void SaveCatalog(string sourceId, Catalog catalog)
@@ -157,7 +173,7 @@ public sealed class Library
             entries = BuildLiveIndex(catalog.Channels);
             _store.Save(LiveIndexFile(sourceId), entries, indented: false);
         }
-        return entries.Select(e => new Channel(e.U, e.N, e.G, e.U, EpgId: e.E)).ToList();
+        return entries.Where(e => !AdultContent.IsAdult(e.G, e.N)).Select(e => new Channel(e.U, e.N, e.G, e.U, EpgId: e.E)).ToList();
     }
 
     /// <summary>
@@ -205,6 +221,8 @@ public sealed class Library
         // Beveiliging: een lege lijst is vrijwel altijd een storing bij de provider, geen "alles is weg".
         if (fresh.Channels.Count == 0)
             throw new InvalidDataException("De bron gaf geen enkele zender terug. Er is niets gewijzigd.");
+
+        fresh = fresh with { Channels = fresh.Channels.Where(c => !AdultContent.IsAdult(c)).ToList() };
 
         var catalog = KeepPreviousForIncompleteKinds(source, fresh);
 

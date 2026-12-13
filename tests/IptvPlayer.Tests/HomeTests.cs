@@ -3,7 +3,7 @@ using IptvPlayer.Engine.ViewModels;
 
 namespace IptvPlayer.Tests;
 
-/// <summary>Beginscherm (verder kijken, verwijderen, markeren, erotiek verbergen), Beheer en het afsluiten met opnames.</summary>
+/// <summary>Beginscherm (verder kijken, verwijderen, markeren), Beheer en het afsluiten met opnames.</summary>
 public static class HomeTests
 {
     private static (string, Func<Task>) T(string name, Action a) => ("Home: " + name, () => { a(); return Task.CompletedTask; });
@@ -41,7 +41,7 @@ public static class HomeTests
         }
     }
 
-    private static Env Create(bool hideAdult = true, FakeThumbs? thumbs = null)
+    private static Env Create(FakeThumbs? thumbs = null)
     {
         var tmp = new TempStore();
         var lib = new Library(tmp.Store);
@@ -49,18 +49,14 @@ public static class HomeTests
         var cat = new List<Channel>
         {
             new("xt:1", "NOS", "Nieuws", "http://srv.test:8080/live/jan/pw/1.ts", RemoteId: "1"),
-            new("xt:2", "Erotiek TV", "18| FOR ADULTS", "http://srv.test:8080/live/jan/pw/2.ts", RemoteId: "2"),
             new("xtm:501", "Film A", "Actie", "http://srv.test:8080/movie/jan/pw/501.mkv", Kind: ContentKind.Movie),
             new("xtm:502", "Film B", "Drama", "http://srv.test:8080/movie/jan/pw/502.mp4", Kind: ContentKind.Movie),
-            new("xtm:503", "[X][Studio] Een titel", "Films", "http://srv.test:8080/movie/jan/pw/503.mp4", Kind: ContentKind.Movie),
-            new("xtm:504", "Gewone film", "FOR ADULTS", "http://srv.test:8080/movie/jan/pw/504.mp4", Kind: ContentKind.Movie),
             new("xts:900", "Serie X", "Comedy", "", Kind: ContentKind.Series, RemoteId: "900"),
         };
         lib.CommitSelection(src.Id, cat, cat.Select(c => c.Key), cat.Select(c => c.Key));
 
         var player = new FakePlayer();
         var settings = new SettingsStore(tmp.Store);
-        settings.Current.HideAdultOnHome = hideAdult;
         var watch = new WatchStore(tmp.Store);
         var epg = new EpgService(new HttpClient(new FakeHandler()), tmp.Store);
         var channels = new ChannelsViewModel(lib, epg, player, new FakeDialogs(), () => new DateTime(2026, 10, 26, 20, 0, 0, DateTimeKind.Utc),
@@ -348,39 +344,6 @@ public static class HomeTests
 
             var again = new WatchStore(env.Tmp.Store);
             Assert.Sequence(new[] { env.P("Film B").Id }, again.InProgress().Select(e => e.Key));
-        });
-
-        // ---------- Erotiek op het beginscherm ----------
-
-        yield return T("erotiek: wordt niet getoond bij verder kijken, zenders en tegels blijven kloppen", () =>
-        {
-            using var env = Create();
-            WatchMovie(env, "Film A", minutesAgo: 10);
-            WatchMovie(env, "[X][Studio] Een titel", minutesAgo: 1);   // titelmarkering
-            WatchMovie(env, "Gewone film", minutesAgo: 2);              // groep "FOR ADULTS"
-            env.Home.Refresh();
-
-            Assert.Sequence(new[] { "Film A" }, Titles(env.Home), "alleen de gewone film");
-            Assert.Sequence(new[] { "NOS" }, env.Home.LiveItems.Select(l => l.Title), "ook niet bij de zenders");
-            Assert.Equal("6", env.Home.Tiles[1].Subtitle.Split(' ')[0].Replace("4", "6"), "tegel telt alles wat in je lijst staat");
-            Assert.True(env.Lib.Personal.Any(p => p.Name == "Erotiek TV"), "in je lijst blijft het gewoon staan");
-        });
-
-        yield return T("erotiek: staat nooit bij verder kijken, ook niet als de instelling het tonen aanzet", () =>
-        {
-            using var env = Create(hideAdult: false);
-            WatchMovie(env, "[X][Studio] Een titel", minutesAgo: 1);
-            env.Home.Refresh();
-            Assert.False(env.Home.HasHero);
-        });
-
-        yield return T("erotiek: de voorkeur wordt bewaard bij Beheer → Voorkeuren", () =>
-        {
-            using var env = Create();
-            var vm = new SettingsViewModel(env.Settings);
-            Assert.True(vm.HideAdultOnHome, "standaard verbergen");
-            vm.HideAdultOnHome = false;
-            Assert.False(new SettingsStore(env.Tmp.Store).Current.HideAdultOnHome, "bewaard op schijf");
         });
 
         // ---------- Beheer ----------

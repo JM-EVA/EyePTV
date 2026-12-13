@@ -16,79 +16,23 @@ public sealed class SettingsViewModel : ObservableObject
     private string? _folderError;
 
     public SettingsViewModel(SettingsStore store, RecordingManager? recordings = null, IDialogService? dialogs = null,
-        Action<Recording>? playRecording = null, AdultLock? adultLock = null, DownloadManager? downloads = null,
+        Action<Recording>? playRecording = null, DownloadManager? downloads = null,
         Action<DownloadItem>? playDownload = null)
     {
-        if (downloads is not null) Downloads = new DownloadsViewModel(downloads, dialogs, playDownload, adultLock);
+        if (downloads is not null) Downloads = new DownloadsViewModel(downloads, dialogs, playDownload);
         _store = store;
-        _lock = adultLock ?? new AdultLock(store);
-        _lock.Changed += () => { Raise(nameof(IsAdultUnlocked)); Raise(nameof(IsAdultLocked)); Raise(nameof(AdultLockText)); };
         _recordingManager = recordings;
-        if (recordings is not null) Recordings = new RecordingsViewModel(recordings, dialogs, playRecording, _lock);
+        if (recordings is not null) Recordings = new RecordingsViewModel(recordings, dialogs, playRecording);
 
         SubtitleLanguages = Languages.All.Select(l => new LanguageOption(l.Code, l.Dutch)).ToList();
         AudioLanguages = new[] { new LanguageOption("", "Standaard (zoals de video het aanbiedt)") }
             .Concat(SubtitleLanguages).ToList();
     }
 
-    // ---- Erotiek en pincode ----
-
-    private readonly AdultLock _lock;
-    private string _pinMessage = "";
-
-    public bool IsAdultUnlocked => _lock.IsUnlocked;
-    public bool IsAdultLocked => !_lock.IsUnlocked;
-
-    public string AdultLockText => _lock.IsUnlocked
-        ? "Erotiek is nu zichtbaar. Het wordt weer verborgen als je vergrendelt, het venster minimaliseert of de app sluit."
-        : "Erotiek is verborgen. Het staat nergens in de app tot je het ontgrendelt met je code.";
-
-    /// <summary>Uitkomst van de laatste actie met de code (ontgrendelen of wijzigen).</summary>
-    public string PinMessage { get => _pinMessage; private set => Set(ref _pinMessage, value); }
-
-    public bool UsesDefaultPin => _lock.UsesDefaultPin;
-
-    public void UnlockAdult(string? pin)
-    {
-        PinMessage = _lock.TryUnlock(pin) switch
-        {
-            UnlockResult.Unlocked => "",
-            UnlockResult.Blocked => "Te vaak een verkeerde code. Probeer het over een halve minuut opnieuw.",
-            _ => "Die code klopt niet.",
-        };
-    }
-
-    public void LockAdult()
-    {
-        _lock.Lock();
-        PinMessage = "";
-    }
-
-    public void ChangeAdultPin(string? current, string? next, string? again)
-    {
-        if (next != again) { PinMessage = "De nieuwe code en de herhaling zijn niet gelijk."; return; }
-        var error = _lock.ChangePin(current, next);
-        PinMessage = error ?? "De code is gewijzigd.";
-        Raise(nameof(UsesDefaultPin));
-    }
-
     public IReadOnlyList<LanguageOption> SubtitleLanguages { get; }
     public IReadOnlyList<LanguageOption> AudioLanguages { get; }
 
     public string Status { get => _status; private set => Set(ref _status, value); }
-
-    /// <summary>Erotiek niet tonen op het beginscherm (bij "Verder kijken", zenders en opnames).</summary>
-    public bool HideAdultOnHome
-    {
-        get => _store.Current.HideAdultOnHome;
-        set
-        {
-            if (_store.Current.HideAdultOnHome == value) return;
-            _store.Current.HideAdultOnHome = value;
-            Saved();
-            Raise();
-        }
-    }
 
     /// <summary>Seconden wachten op beeld voordat de app naar een reservezender schakelt (3-120).</summary>
     public int FailoverSeconds

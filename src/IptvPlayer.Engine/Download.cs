@@ -27,7 +27,7 @@ public sealed class DownloadItem
 
     public string SourceId { get; set; } = "";
 
-    /// <summary>Groep van de film of serie bij de bron (voor het afschermen van erotiek).</summary>
+    /// <summary>Groep van de film of serie bij de bron.</summary>
     public string Group { get; set; } = "";
     public bool IsEpisode { get; set; }
 

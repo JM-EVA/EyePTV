@@ -53,45 +53,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Erotiek en pincode -->
-            <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="20,16" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock Text="Afgeschermde inhoud" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                    <TextBlock Text="{Binding AdultLockText}" Style="{StaticResource DimText}" TextWrapping="Wrap" TextTrimming="None"
-                               FontSize="12" Margin="0,0,0,12"/>
-
-                    <!-- Vergrendeld: code invoeren -->
-                    <StackPanel Orientation="Horizontal" Visibility="{Binding IsAdultLocked, Converter={StaticResource BoolToVis}}">
-                        <PasswordBox x:Name="UnlockPin" MaxLength="4" Width="110" Margin="0,0,12,0"
-                                     KeyDown="UnlockPin_KeyDown" AutomationProperties.Name="Code van 4 cijfers"/>
-                        <Button Content="Ontgrendelen" Style="{StaticResource AccentButton}" Padding="16,8" Click="Unlock_Click"/>
-                    </StackPanel>
-                    <Button Content="Weer vergrendelen" Padding="16,8" HorizontalAlignment="Left" Click="Lock_Click"
-                            Visibility="{Binding IsAdultUnlocked, Converter={StaticResource BoolToVis}}"/>
-
-                    <!-- Code wijzigen -->
-                    <TextBlock Text="Code wijzigen" FontWeight="SemiBold" Margin="0,20,0,8"/>
-                    <StackPanel Orientation="Horizontal">
-                        <StackPanel Margin="0,0,12,0">
-                            <TextBlock Text="Huidige code" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
-                            <PasswordBox x:Name="CurrentPin" MaxLength="4" Width="110"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,0">
-                            <TextBlock Text="Nieuwe code" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
-                            <PasswordBox x:Name="NewPin" MaxLength="4" Width="110"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,0">
-                            <TextBlock Text="Herhaal" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
-                            <PasswordBox x:Name="RepeatPin" MaxLength="4" Width="110"/>
-                        </StackPanel>
-                        <Button Content="Wijzigen" Padding="16,8" VerticalAlignment="Bottom" Click="ChangePin_Click"/>
-                    </StackPanel>
-                    <TextBlock Text="{Binding PinMessage}" Foreground="#E5A04B" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
-                    <TextBlock Style="{StaticResource DimText}" TextWrapping="Wrap" TextTrimming="None" FontSize="12" Margin="0,8,0,0"
-                               Text="Films, series, zenders en opnames uit groepen als 'Adults' of 'XXX' zijn verborgen zolang de app vergrendeld is. De app is bij elke start vergrendeld. Een nieuwe code bestaat uit 4 cijfers. Zonder eigen code is de code 0000; kies dus zelf een code."/>
-                </StackPanel>
-            </Border>
-
             <!-- Beginscherm -->
             <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="20,16">
                 <StackPanel>

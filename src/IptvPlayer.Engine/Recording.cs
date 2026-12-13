@@ -145,9 +145,6 @@ public sealed class RecordingManager
 
     public Recording? Find(string id) { lock (_gate) return _items.FirstOrDefault(r => r.Id == id); }
 
-    /// <summary>Moet deze opname nu verborgen blijven (erotiek terwijl de app vergrendeld is)?</summary>
-    public bool IsHidden(Recording recording, AdultLock adultLock) => adultLock.HidesRecording(recording, _library.Personal);
-
     /// <summary>Loopt of staat er een opname voor deze zender?</summary>
     public Recording? ActiveFor(PersonalChannel channel)
     {

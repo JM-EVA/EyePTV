@@ -18,15 +18,8 @@ public sealed class AppSettings
     /// <summary>Hoeveel minuten voor het begin van een programma een herinnering afgaat (geldt voor nieuwe herinneringen).</summary>
     public int ReminderMinutes { get; set; } = 5;
 
-    /// <summary>Erotiek (zie <see cref="AdultContent"/>) niet tonen op het beginscherm.</summary>
-    public bool HideAdultOnHome { get; set; } = true;
-
     /// <summary>Op het beginscherm een beeld van de zender tonen in plaats van het logo (de app opent de zenders daarvoor even).</summary>
     public bool ChannelPreviews { get; set; } = true;
-
-    /// <summary>Zout en hash van de code van 4 cijfers voor erotiek (zie <see cref="AdultLock"/>); leeg = de standaardcode.</summary>
-    public string AdultPinSalt { get; set; } = "";
-    public string AdultPinHash { get; set; } = "";
 
 
     /// <summary>Map voor downloads van films en series; leeg = Video's\EyePTV\Downloads.</summary>

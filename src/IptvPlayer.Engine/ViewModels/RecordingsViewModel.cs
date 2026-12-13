@@ -79,12 +79,9 @@ public sealed class RecordingsViewModel : ObservableObject
     private readonly Dictionary<string, RecordingRow> _rows = new();
     private IReadOnlyList<RecordingRow> _list = Array.Empty<RecordingRow>();
 
-    private readonly AdultLock? _lock;
 
-    public RecordingsViewModel(RecordingManager manager, IDialogService? dialogs, Action<Recording>? play, AdultLock? adultLock = null)
+    public RecordingsViewModel(RecordingManager manager, IDialogService? dialogs, Action<Recording>? play)
     {
-        _lock = adultLock;
-        if (_lock is not null) _lock.Changed += Refresh;
         _manager = manager;
         _dialogs = dialogs;
         _play = play;
@@ -116,7 +113,7 @@ public sealed class RecordingsViewModel : ObservableObject
     /// <summary>Wordt door de manager aangeroepen bij elke wijziging; werkt de bestaande rijen bij (zonder de lijst te laten springen).</summary>
     public void Refresh()
     {
-        var all = _lock is null ? _manager.All : _manager.All.Where(r => !_manager.IsHidden(r, _lock)).ToList();
+        var all = _manager.All;
         var ids = new HashSet<string>(all.Select(r => r.Id));
         foreach (var gone in _rows.Keys.Where(k => !ids.Contains(k)).ToList()) _rows.Remove(gone);
 

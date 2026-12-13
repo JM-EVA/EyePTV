@@ -23,7 +23,6 @@ public sealed class MainViewModel : ObservableObject, INavigator
         _dialogs = dialogs;
 
         var settingsStore = settings ?? new SettingsStore(library.Store);
-        AdultLock = new AdultLock(settingsStore);
         var watch = new WatchStore(library.Store);
         Recordings = new RecordingManager(library, epg, catalogService.Http, settingsStore, library.Store);
         Recordings.Changed += () => { Raise(nameof(ActiveRecordings)); Raise(nameof(HasActiveRecordings)); Raise(nameof(RecordingBadge)); };
@@ -31,23 +30,16 @@ public sealed class MainViewModel : ObservableObject, INavigator
         Downloads = new DownloadManager(catalogService.Http, settingsStore, library.Store);
 
         Channels = new ChannelsViewModel(library, epg, player, dialogs, xtream: new XtreamClient(catalogService.Http),
-            watch: watch, settings: settingsStore, recordings: Recordings, adultLock: AdultLock, downloads: Downloads);
-        Settings = new SettingsViewModel(settingsStore, Recordings, dialogs, PlayRecording, AdultLock, Downloads, PlayDownload);
+            watch: watch, settings: settingsStore, recordings: Recordings, downloads: Downloads);
+        Settings = new SettingsViewModel(settingsStore, Recordings, dialogs, PlayRecording, Downloads, PlayDownload);
         Sources = new SourcesViewModel(library, catalogService, this, dialogs, RefreshEpgAsync);
         Sources.PendingChanged += UpdateBanner;
         Reminders = new ReminderManager(library.Store, settingsStore);
-        Guide = new GuideViewModel(library, epg, Recordings, Channels, ShowChannels, adultLock: AdultLock, reminders: Reminders);
+        Guide = new GuideViewModel(library, epg, Recordings, Channels, ShowChannels, reminders: Reminders);
         Reminders.Due += OnReminderDue;
-        Sport = new SportViewModel(library, epg, Guide, adultLock: AdultLock, reminders: Reminders);
+        Sport = new SportViewModel(library, epg, Guide, reminders: Reminders);
         Home = new HomeViewModel(library, watch, epg, Recordings, Channels, ShowChannels, ShowKind, ShowGuide, settings: settingsStore,
-            thumbnails: thumbnails, adultLock: AdultLock);
-        // Wisselt het slot terwijl je op het beginscherm of de gids staat, dan moet die er meteen goed uitzien.
-        AdultLock.Changed += () =>
-        {
-            if (_current == Home) Home.Refresh();
-            else if (_current == Guide) Guide.Refresh();
-            else if (_current == Sport) Sport.Refresh();
-        };
+            thumbnails: thumbnails);
         Beheer = new BeheerViewModel(Sources, Settings);
         _current = Channels;
 
@@ -74,9 +66,6 @@ public sealed class MainViewModel : ObservableObject, INavigator
         WatchReminderCommand = new RelayCommand(WatchReminder);
         DismissReminderCommand = new RelayCommand(DismissReminder);
     }
-
-    /// <summary>Het slot (pincode) voor erotiek.</summary>
-    public AdultLock AdultLock { get; }
 
     public ChannelsViewModel Channels { get; }
     public SourcesViewModel Sources { get; }

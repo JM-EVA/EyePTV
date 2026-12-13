@@ -27,9 +27,6 @@ public partial class MainWindow : Window
         vm.PropertyChanged += OnViewModelPropertyChanged;
         vm.ReminderRaised += FlashTaskbar;
 
-        // Erotiek wordt weer verborgen zodra je het venster minimaliseert.
-        StateChanged += (_, _) => { if (WindowState == WindowState.Minimized) _vm.AdultLock.Lock(); };
-
         // Minimaliseren terwijl er iets speelt: het venster wordt het zwevende venster (zonder de speler te herstarten).
         StateChanged += (_, _) =>
         {
