@@ -32,7 +32,6 @@ public sealed class GuideBlock : ObservableObject
     public GridBlock Block { get; }
     public Programme Programme => Block.Programme;
     public string Title => Programme.Title;
-    public string TimeText => $"{Programme.StartUtc.ToLocalTime():HH:mm} – {Programme.StopUtc.ToLocalTime():HH:mm}";
     public double X { get; }
     public double Width { get; }
     public bool IsNow { get; }

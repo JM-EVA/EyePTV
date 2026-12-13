@@ -36,7 +36,7 @@
                                 <Setter TargetName="Box" Property="Opacity" Value="0.4"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsNow}" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="#2BFFFFFF"/>
+                                <Setter TargetName="Box" Property="Background" Value="#33E5142A"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                 <Setter TargetName="Box" Property="Background" Value="{StaticResource SelectedBrush}"/>
@@ -219,11 +219,12 @@
                                     </ItemsControl.ItemContainerStyle>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Button Style="{StaticResource BlockButton}" Command="{Binding SelectCommand}" Width="{Binding Width}" Height="52" ToolTip="{Binding Title}">
+                                            <Button Style="{StaticResource BlockButton}" Command="{Binding SelectCommand}" Width="{Binding Width}" Height="52" Click="Block_Click"
+                                                    MouseEnter="Block_MouseEnter" MouseLeave="Block_MouseLeave">
                                                 <Button.InputBindings>
                                                     <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding WatchCommand}"/>
                                                 </Button.InputBindings>
-                                                <!-- Alleen titel en tijd; de omschrijving staat onderaan als je een programma kiest -->
+                                                <!-- Alleen de titel; tijden, omschrijving en acties staan in het kaartje bij aanwijzen -->
                                                 <StackPanel VerticalAlignment="Center" Visibility="{Binding ShowText, Converter={StaticResource BoolToVis}}">
                                                     <StackPanel.RenderTransform>
                                                         <TranslateTransform X="{Binding TextShift}"/>
@@ -235,7 +236,6 @@
                                                         <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextBrush}" FontSize="14" FontWeight="SemiBold"
                                                                    TextTrimming="CharacterEllipsis"/>
                                                     </DockPanel>
-                                                    <TextBlock Text="{Binding TimeText}" Style="{StaticResource DimText}" FontSize="11" Margin="0,2,0,0"/>
                                                 </StackPanel>
                                             </Button>
                                         </DataTemplate>
@@ -262,19 +262,19 @@
             <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource DimText}" TextAlignment="Center" VerticalAlignment="Top" Margin="0,32"
                        Text="Geen zenders gevonden." Visibility="{Binding HasNoChannels, Converter={StaticResource BoolToVis}}"/>
 
-            <!-- Details van het gekozen programma -->
-            <Border Grid.Row="4" Grid.ColumnSpan="2" Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="16,12" Margin="0,12,0,0"
-                    Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
-                <DockPanel>
-                    <ContentControl DockPanel.Dock="Right" Content="{Binding Selected}" ContentTemplate="{StaticResource ProgrammeActions}" Margin="16,0,0,0"/>
+            <!-- Kaartje bij een aangewezen programma; blijft open zolang de muis op het blok of het kaartje staat -->
+            <Popup x:Name="Card" Placement="Bottom" AllowsTransparency="True" StaysOpen="True">
+                <Border Width="400" Background="{StaticResource PopupBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12"
+                        TextElement.Foreground="{StaticResource TextBrush}" MouseEnter="Card_MouseEnter" MouseLeave="Block_MouseLeave">
                     <StackPanel>
-                        <TextBlock Text="{Binding Selected.Title}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding SelectedTitle}" Style="{StaticResource DimText}" Margin="0,2,0,4"/>
-                        <TextBlock Text="{Binding Selected.Description}" Style="{StaticResource DimText}" FontSize="12" MaxHeight="52" TextWrapping="Wrap"
-                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Selected.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding SelectedTitle}" Style="{StaticResource DimText}" Margin="0,4,0,8"/>
+                        <TextBlock Text="{Binding Selected.Description}" Style="{StaticResource DimText}" FontSize="12" MaxHeight="100" TextWrapping="Wrap"
+                                   TextTrimming="CharacterEllipsis" Margin="0,0,0,12"/>
+                        <ContentControl Content="{Binding Selected}" ContentTemplate="{StaticResource ProgrammeActions}" Focusable="False"/>
                     </StackPanel>
-                </DockPanel>
-            </Border>
+                </Border>
+            </Popup>
         </Grid>
 
         <!-- Zoekresultaten -->
