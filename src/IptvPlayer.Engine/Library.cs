@@ -384,7 +384,8 @@ public sealed class Library
     public void Rename(PersonalChannel channel, string? name)
     {
         var clean = name?.Trim();
-        channel.CustomName = string.IsNullOrEmpty(clean) || clean == channel.Name ? null : clean;
+        channel.CustomName = string.IsNullOrEmpty(clean) || clean == channel.Name ||
+            channel.Kind != ContentKind.Live && clean == Titles.Clean(channel.Name) ? null : clean;
         SavePersonal();
         Changed?.Invoke();
     }

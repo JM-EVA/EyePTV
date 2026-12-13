@@ -181,7 +181,7 @@ public sealed class HomeViewModel : ObservableObject
                 if (series is null || e.EpisodeId is null) continue;
 
                 var episodeId = e.EpisodeId;
-                var sub = $"S{e.Season} A{e.Number} · {e.EpisodeTitle} · {remaining}";
+                var sub = $"S{e.Season} A{e.Number} · {Titles.Clean(e.EpisodeTitle ?? "")} · {remaining}";
                 cards.Add(new HomeCard(series.DisplayName, sub, series.LogoUrl, "SERIE",
                     new RelayCommand(() => OpenEpisode(series, episodeId)), progress,
                     remove: new RelayCommand(() => { _watch.ForgetSeriesInProgress(series.Id); AfterChange(); }),
@@ -220,17 +220,22 @@ public sealed class HomeViewModel : ObservableObject
 
     private void BuildShelves()
     {
-        MovieItems = Shelf(ContentKind.Movie, "FILM", p => { _showPlayer(); _channels.ResumeMovie(p); });
-        SeriesItems = Shelf(ContentKind.Series, "SERIE", p => { _showPlayer(); _channels.ShowSeries(p); });
+        MovieItems = Shelf(ContentKind.Movie, "FILM", _channels.ResumeMovie);
+        SeriesItems = Shelf(ContentKind.Series, "SERIE", _channels.ShowSeries);
     }
 
     private List<HomeCard> Shelf(ContentKind kind, string badge, Action<PersonalChannel> open)
     {
-        return _library.Ordered()
-            .Where(p => p.Kind == kind)
-            .OrderByDescending(p => p.IsFavorite) // stabiel: binnen favorieten/overig blijft de lijstvolgorde
+        return ChannelsViewModel.Bundle(_library.Ordered()
+                .Where(p => p.Kind == kind)
+                .OrderByDescending(p => p.IsFavorite)) // stabiel: binnen favorieten/overig blijft de lijstvolgorde
             .Take(MaxShelf)
-            .Select(p => new HomeCard(p.DisplayName, p.Group, p.LogoUrl, badge, new RelayCommand(() => open(p))))
+            .Select(p => new HomeCard(p.DisplayName, p.Group, p.LogoUrl, badge, new RelayCommand(() =>
+            {
+                if (_channels.ChooseVersion(p) is not { } version) return;
+                _showPlayer();
+                open(version);
+            })))
             .ToList();
     }
 

@@ -192,6 +192,9 @@ public interface IDialogService
 
     /// <summary>Laat zenders aanvinken. Geeft de gekozen id's in volgorde van aanvinken terug, of null bij annuleren.</summary>
     IReadOnlyList<string>? PickChannels(string title, string message, IReadOnlyList<ChannelChoice> options, IReadOnlyList<string> selected);
+
+    /// <summary>Laat er één kiezen. Geeft het id terug, of null bij annuleren.</summary>
+    string? PickOne(string title, IReadOnlyList<ChannelChoice> options);
 }
 
 /// <summary>Een zender in een keuzelijst. <paramref name="Suggested"/>: heeft (bijna) dezelfde naam als de zender waar het om gaat.</summary>

@@ -19,6 +19,7 @@ public static class TestRegistry
             .Concat(RecordingTests.Tests())
             .Concat(HomeTests.Tests())
             .Concat(AdultTests.Tests())
+            .Concat(VersionTests.All())
             .Concat(DownloadTests.Tests())
             .Concat(ReconnectTests.Tests())
             .Concat(FailoverTests.Tests())

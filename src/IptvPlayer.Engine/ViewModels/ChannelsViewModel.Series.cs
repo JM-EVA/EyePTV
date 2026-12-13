@@ -166,7 +166,7 @@ public sealed partial class ChannelsViewModel
         _playingEpisodes = all;
         _playingEpisode = episode;
         _watchKey = series.Model.SourceId + "|ep:" + episode.Id;
-        _vodTitle = $"{series.Name} – S{episode.Season} A{episode.Number}: {episode.Title}";
+        _vodTitle = $"{series.Name} – S{episode.Season} A{episode.Number}: {Titles.Clean(episode.Title)}";
         _vodDescription = episode.Plot ?? series.Info;
 
         var resume = _watch.GetResumePoint(_watchKey);

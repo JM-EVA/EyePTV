@@ -146,6 +146,12 @@ public sealed class FakeDialogs : IDialogService
     public List<IReadOnlyList<ChannelChoice>> PickQuestions { get; } = new();
     public IReadOnlyList<string>? PickChannels(string title, string message, IReadOnlyList<ChannelChoice> options, IReadOnlyList<string> selected)
     { PickQuestions.Add(options); return PickAnswer; }
+
+    /// <summary>Welke keuze (0 = eerste) er wordt aangeklikt; null = annuleren.</summary>
+    public int? OneAnswer { get; set; } = 0;
+    public List<IReadOnlyList<ChannelChoice>> OneQuestions { get; } = new();
+    public string? PickOne(string title, IReadOnlyList<ChannelChoice> options)
+    { OneQuestions.Add(options); return OneAnswer is { } i ? options[i].Id : null; }
 }
 
 public sealed class FakeNavigator : INavigator

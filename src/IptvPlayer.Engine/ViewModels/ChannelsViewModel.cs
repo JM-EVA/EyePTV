@@ -464,7 +464,8 @@ public sealed partial class ChannelsViewModel : ObservableObject
                              p.Name.Contains(term, StringComparison.OrdinalIgnoreCase));
 
         var currentId = Current?.Model.Id;
-        var rows = SyncRows(q.ToList());
+        // Na het filteren: versies van dezelfde titel worden één regel (bij zenders verandert er niets).
+        var rows = SyncRows(ChannelsViewModel.Bundle(q).ToList());
         foreach (var r in rows) r.IsPlaying = currentId != null && r.Model.Id == currentId;
 
         Raise(nameof(IsEmpty));

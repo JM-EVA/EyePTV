@@ -13,7 +13,7 @@ public sealed class ChannelRow : ObservableObject
     {
         _owner = owner;
         Model = model;
-        PlayCommand = new RelayCommand(() => _owner.Play(this));
+        PlayCommand = new RelayCommand(() => _owner.Open(this));
         MoveUpCommand = new RelayCommand(() => _owner.Move(this, -1));
         MoveDownCommand = new RelayCommand(() => _owner.Move(this, +1));
         MoveToTopCommand = new RelayCommand(() => _owner.MoveToTop(this));
@@ -205,7 +205,7 @@ public sealed class EpisodeRow : ObservableObject
         Raise(nameof(DownloadText));
         ((RelayCommand)DownloadCommand).RaiseCanExecuteChanged();
     }
-    public string Title => $"{Episode.Number}. {Episode.Title}";
+    public string Title => $"{Episode.Number}. {Titles.Clean(Episode.Title)}";
     public string? Plot => Episode.Plot;
     public string? LogoUrl => Episode.LogoUrl;
     public string? DurationText => Episode.DurationSeconds is > 0 and var s ? TimeText.Format(s * 1000L) : null;

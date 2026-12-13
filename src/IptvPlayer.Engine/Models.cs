@@ -102,7 +102,7 @@ public sealed class PersonalChannel
 
     /// <summary>De naam zoals die in de app getoond wordt.</summary>
     [JsonIgnore]
-    public string DisplayName => string.IsNullOrWhiteSpace(CustomName) ? Name : CustomName;
+    public string DisplayName => !string.IsNullOrWhiteSpace(CustomName) ? CustomName : Kind == ContentKind.Live ? Name : Titles.Clean(Name);
 
     public ContentKind Kind { get; set; }
     public int CatchupDays { get; set; }
