@@ -97,7 +97,7 @@ public sealed class Library
     public IptvSource AddSource(IptvSource source)
     {
         Sources.Add(source);
-        _states[source.Id] = new SourceState { SourceId = source.Id };
+        _states[source.Id] = new SourceState { SourceId = source.Id, AdultRemoved = true }; // nieuw: niets op te schonen
         SaveAll();
         return source;
     }

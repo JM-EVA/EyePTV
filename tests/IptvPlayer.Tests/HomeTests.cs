@@ -92,7 +92,8 @@ public static class HomeTests
             Assert.True(AdultContent.IsAdult("XXX", "x"));
             Assert.True(AdultContent.IsAdult("Erotiek", "x"));
             Assert.True(AdultContent.IsAdult("Films", "[X][Brazzers] Titel"));
-            Assert.True(AdultContent.IsAdult("Films", "Iets XXX"));
+            Assert.False(AdultContent.IsAdult("Films", "xXx (2002)"), "een actiefilm");
+            Assert.False(AdultContent.IsAdult("Films", "Blue Velvet (1986) 18+"), "een leeftijdsgrens is geen erotiek");
             Assert.True(AdultContent.IsAdult("Films (18+)", "x"));
             Assert.False(AdultContent.IsAdult("Drama", "Sex Education"), "geen losse woorden in titels");
             Assert.False(AdultContent.IsAdult("Series", "Adult Swim"));
