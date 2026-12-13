@@ -81,9 +81,9 @@
         <!-- Kijk nu / terugkijken / herinner mij / opnemen, voor een gekozen programma en voor zoekresultaten -->
         <DataTemplate x:Key="ProgrammeActions">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
-                <Button Content="Kijk nu" Style="{StaticResource AccentButton}" Padding="12,4" FontSize="12" Margin="0,0,8,0" Command="{Binding WatchCommand}"
-                        Visibility="{Binding IsNow, Converter={StaticResource BoolToVis}}"/>
-                <Button Content="↺ Terugkijken" Padding="12,4" FontSize="12" Margin="0,0,8,0" Command="{Binding ReplayCommand}"
+                <Button Content="Live kijken" Style="{StaticResource AccentButton}" Padding="12,4" FontSize="12" Margin="0,0,8,0" Command="{Binding WatchCommand}"
+                        ToolTip="Deze zender nu live kijken"/>
+                <Button Content="↺ Vanaf begin kijken" Padding="12,4" FontSize="12" Margin="0,0,8,0" Command="{Binding ReplayCommand}"
                         Visibility="{Binding CanReplay, Converter={StaticResource BoolToVis}}"
                         ToolTip="Dit programma vanaf het begin terugkijken"/>
                 <Button Content="{Binding RemindText}" Padding="12,4" FontSize="12" Margin="0,0,8,0" Command="{Binding RemindCommand}"
