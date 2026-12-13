@@ -12,6 +12,13 @@ public static class SportTests
 
     private static Programme P(string id, int from, int to, string title) => new(id, Now.AddMinutes(from), Now.AddMinutes(to), title, null);
 
+    private sealed class Thumbs : IThumbnailService
+    {
+        public int Captures;
+        public string? Cached(string key) => "oud.jpg";
+        public Task<string?> CaptureAsync(string key, string url, CancellationToken ct) { Captures++; return Task.FromResult<string?>("vers.jpg"); }
+    }
+
     public static IEnumerable<(string, Func<Task>)> Tests()
     {
         yield return T("herkenning van zenders en programma's", () =>
@@ -23,6 +30,27 @@ public static class SportTests
             Assert.Equal("Voetbal", Sport.Classify(P("x", 0, 1, "Eredivisie: Ajax - PSV"), false));
             Assert.True(Sport.Classify(P("x", 0, 1, "Journaal"), false) is null);
             Assert.Equal(Sport.Other, Sport.Classify(P("x", 0, 1, "Voorbeschouwing"), true));
+        });
+
+        yield return T("kaarten van nu krijgen het bewaarde beeld en daarna een vers beeld", () =>
+        {
+            using var tmp = new TempStore();
+            var lib = new Library(tmp.Store);
+            var src = lib.AddSource(new IptvSource { Name = "XT", Kind = SourceKind.Xtream, Server = "http://srv.test:8080", Username = "jan", Password = "pw" });
+            var cat = new List<Channel> { new("k:2", "ESPN", "NL", "http://srv.test/2.ts", EpgId: "espn", Kind: ContentKind.Live) };
+            lib.CommitSelection(src.Id, cat, cat.Select(c => c.Key), cat.Select(c => c.Key));
+            var epg = new EpgService(new HttpClient(new FakeHandler()), tmp.Store);
+            epg.Data.Programmes["espn"] = new List<Programme> { P("espn", -30, 60, "Eredivisie: Ajax - PSV") };
+            var channels = new ChannelsViewModel(lib, epg, new FakePlayer(), new FakeDialogs(), () => Now, settings: new SettingsStore(tmp.Store));
+            var guide = new GuideViewModel(lib, epg, null, channels, () => { }, () => Now);
+            var thumbs = new Thumbs();
+            var vm = new SportViewModel(lib, epg, guide, () => Now, thumbnails: thumbs);
+
+            vm.Refresh();
+            Assert.Equal("vers.jpg", vm.Now.Single().PreviewPath);
+            vm.Refresh(); // binnen een half uur niet opnieuw openen: alleen het bewaarde beeld
+            Assert.Equal(1, thumbs.Captures);
+            Assert.Equal("oud.jpg", vm.Now.Single().PreviewPath);
         });
 
         yield return T("nu en straks uit de eigen lijst, met filter en zoeken", () =>
@@ -40,7 +68,7 @@ public static class SportTests
             lib.CommitSelection(src.Id, cat, cat.Select(c => c.Key), cat.Select(c => c.Key));
             var epg = new EpgService(new HttpClient(new FakeHandler()), tmp.Store);
             epg.Data.Programmes["npo1"] = new List<Programme> { P("npo1", -10, 30, "Journaal"), P("npo1", 30, 90, "Tennis: ATP Finals") };
-            epg.Data.Programmes["espn"] = new List<Programme> { P("espn", -30, 60, "Eredivisie: Ajax - PSV"), P("espn", 60, 120, "Darts") };
+            epg.Data.Programmes["espn"] = new List<Programme> { P("espn", -30, 60, "Eredivisie: Ajax - PSV"), P("espn", -30, 55, "Eredivisie: Ajax - PSV"), P("espn", 60, 120, "Darts") };
             var clock = Now;
             var channels = new ChannelsViewModel(lib, epg, new FakePlayer(), new FakeDialogs(), () => clock, settings: new SettingsStore(tmp.Store));
             var guide = new GuideViewModel(lib, epg, null, channels, () => { }, () => clock);

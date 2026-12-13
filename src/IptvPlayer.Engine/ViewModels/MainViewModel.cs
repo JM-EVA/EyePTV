@@ -37,7 +37,8 @@ public sealed class MainViewModel : ObservableObject, INavigator
         Reminders = new ReminderManager(library.Store, settingsStore);
         Guide = new GuideViewModel(library, epg, Recordings, Channels, ShowChannels, reminders: Reminders);
         Reminders.Due += OnReminderDue;
-        Sport = new SportViewModel(library, epg, Guide, reminders: Reminders);
+        Sport = new SportViewModel(library, epg, Guide, reminders: Reminders, thumbnails: thumbnails,
+            busy: () => Channels.IsPlaying || Recordings.ActiveCount > 0, settings: settingsStore);
         Home = new HomeViewModel(library, watch, epg, Recordings, Channels, ShowChannels, ShowKind, ShowGuide, settings: settingsStore,
             thumbnails: thumbnails);
         Beheer = new BeheerViewModel(Sources, Settings);
@@ -104,6 +105,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
             if (Set(ref _current, value))
             {
                 if (value != Home) Home.StopPreviews();
+                if (value != Sport) Sport.StopPreviews();
                 Raise(nameof(IsChannelsActive));
                 RaiseKindActive();
                 Raise(nameof(IsBeheerActive));

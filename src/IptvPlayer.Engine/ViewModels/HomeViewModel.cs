@@ -267,7 +267,7 @@ public sealed class HomeViewModel : ObservableObject
         }).ToList();
         // Meteen het laatst bewaarde beeld tonen; het verversen hieronder vervangt het daarna.
         if (_thumbnails is not null && (_settings?.Current.ChannelPreviews ?? true))
-            for (var i = 0; i < cards.Count; i++) cards[i].PreviewPath = _thumbnails.Cached(PreviewKey(channels[i]));
+            for (var i = 0; i < cards.Count; i++) cards[i].PreviewPath = _thumbnails.Cached(Previews.Key(channels[i]));
         _allLiveChannels = channels;
         _allLiveCards = cards;
         _shotAt.Clear();
@@ -312,8 +312,6 @@ public sealed class HomeViewModel : ObservableObject
 
     private static readonly TimeSpan PreviewMaxAge = TimeSpan.FromMinutes(30);
 
-    private static string PreviewKey(PersonalChannel p) => p.SourceId + "|" + p.Id;
-
     // Wanneer een kaart (in deze sessie) een vers beeld kreeg. Een bewaard beeld telt niet mee en wordt dus meteen ververst.
     private readonly Dictionary<HomeCard, DateTime> _shotAt = new();
     private Task _previewTask = Task.CompletedTask;
@@ -349,38 +347,10 @@ public sealed class HomeViewModel : ObservableObject
         _previewCts = null;
     }
 
-    /// <summary>Hoeveel zenders tegelijk een beeld laten maken (snel, maar zonder de provider te veel verbindingen te laten tellen).</summary>
-    private const int PreviewWorkers = 3;
-
     private async Task RefreshPreviewsAsync(List<(PersonalChannel Channel, HomeCard Card)> todo, CancellationToken ct)
     {
-        var next = -1;
-
-        async Task Worker()
-        {
-            try
-            {
-                while (true)
-                {
-                    var i = Interlocked.Increment(ref next);
-                    if (i >= todo.Count) return;
-                    var (channel, card) = todo[i];
-                    if (ct.IsCancellationRequested || _channels.IsPlaying || (_recordings?.ActiveCount ?? 0) > 0) return;
-                    if (!PlayableUrl.IsAllowed(channel.Url)) continue;
-
-                    var path = await _thumbnails!.CaptureAsync(PreviewKey(channel), channel.Url, ct);
-                    if (path is not null && !ct.IsCancellationRequested)
-                    {
-                        card.PreviewPath = path;
-                        _shotAt[card] = _utcNow();
-                    }
-                }
-            }
-            catch (OperationCanceledException) { }
-            catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException) { }
-        }
-
-        await Task.WhenAll(Enumerable.Range(0, Math.Min(PreviewWorkers, todo.Count)).Select(_ => Worker()));
+        var shots = todo.Select(t => (t.Channel, (Action<string>)(path => { t.Card.PreviewPath = path; _shotAt[t.Card] = _utcNow(); }))).ToList();
+        await Previews.CaptureAsync(_thumbnails!, shots, () => _channels.IsPlaying || (_recordings?.ActiveCount ?? 0) > 0, ct);
         if (_previewCts is { } cts && cts.Token == ct) _previewCts = null; // klaar: de volgende ronde mag starten
     }
 

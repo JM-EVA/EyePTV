@@ -6,30 +6,60 @@
     <UserControl.Resources>
         <svc:UrlToImageConverter x:Key="UrlToImage"/>
 
-        <DataTemplate x:Key="SportItem">
-            <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,8">
-                <DockPanel>
-                    <Image DockPanel.Dock="Left" Width="56" Height="36" Margin="0,0,12,0" VerticalAlignment="Center"
-                           Source="{Binding LogoUrl, Converter={StaticResource UrlToImage}, ConverterParameter=112, IsAsync=True}"/>
-                    <TextBlock DockPanel.Dock="Left" Text="{Binding WhenText}" Width="104" VerticalAlignment="Center" Style="{StaticResource DimText}"/>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="Kijk nu" Style="{StaticResource AccentButton}" Padding="12,4" FontSize="12" Margin="8,0,0,0" Command="{Binding Row.WatchCommand}"
-                                Visibility="{Binding Row.IsNow, Converter={StaticResource BoolToVis}}"/>
-                        <Button Content="{Binding Row.RemindText}" Padding="12,4" FontSize="12" Margin="8,0,0,0" Command="{Binding Row.RemindCommand}"
-                                Visibility="{Binding Row.CanRemind, Converter={StaticResource BoolToVis}}"/>
-                        <Button Content="{Binding Row.RecordText}" Padding="12,4" FontSize="12" Margin="8,0,0,0" Command="{Binding Row.RecordCommand}"
-                                Visibility="{Binding Row.CanRecord, Converter={StaticResource BoolToVis}}"/>
-                    </StackPanel>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Row.Title}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" ToolTip="{Binding Row.Description}"/>
-                        <TextBlock Style="{StaticResource DimText}" FontSize="12" TextTrimming="CharacterEllipsis">
-                            <Run Text="{Binding ChannelName, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Sport, Mode=OneWay}"/>
-                        </TextBlock>
-                        <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" Height="3" Margin="0,4,0,0" Width="240" HorizontalAlignment="Left"
-                                     Visibility="{Binding Row.IsNow, Converter={StaticResource BoolToVis}}"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
+        <svc:PreviewImageConverter x:Key="PreviewImage"/>
+
+        <Style x:Key="TileButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box" BorderThickness="2" BorderBrush="Transparent" CornerRadius="12" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="SportTile">
+            <StackPanel Width="254" Margin="0,0,12,20">
+                <Button Style="{StaticResource TileButton}" Command="{Binding Row.WatchCommand}" ToolTip="{Binding Row.Description}" AutomationProperties.Name="{Binding Row.Title}">
+                    <Border Width="250" Height="140" Background="{StaticResource Panel2Brush}">
+                        <Border.Clip>
+                            <RectangleGeometry Rect="0,0,250,140" RadiusX="12" RadiusY="12"/>
+                        </Border.Clip>
+                        <Grid>
+                            <Image Source="{Binding LogoUrl, Converter={StaticResource UrlToImage}, ConverterParameter=200, IsAsync=True}" Stretch="Uniform" Margin="56,28"
+                                   Visibility="{Binding HasPreview, Converter={StaticResource InverseBoolToVis}}"/>
+                            <Image Source="{Binding PreviewPath, Converter={StaticResource PreviewImage}}" Stretch="UniformToFill"
+                                   Visibility="{Binding HasPreview, Converter={StaticResource BoolToVis}}"/>
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Padding="8,2" CornerRadius="4" Background="#B0000000">
+                                <TextBlock Text="{Binding WhenText}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
+                            </Border>
+                            <ProgressBar VerticalAlignment="Bottom" Height="4" Maximum="100" Value="{Binding Progress, Mode=OneWay}"
+                                         Visibility="{Binding Row.IsNow, Converter={StaticResource BoolToVis}}"/>
+                        </Grid>
+                    </Border>
+                </Button>
+                <TextBlock Text="{Binding Row.Title}" FontWeight="SemiBold" Margin="2,8,0,0" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Style="{StaticResource DimText}" FontSize="12" Margin="2,2,0,0" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding ChannelName, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Sport, Mode=OneWay}"/>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" Margin="2,8,0,0">
+                    <Button Content="{Binding Row.RemindText}" Padding="12,4" FontSize="12" Margin="0,0,8,0" Command="{Binding Row.RemindCommand}"
+                            Visibility="{Binding Row.CanRemind, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="{Binding Row.RecordText}" Padding="12,4" FontSize="12" Command="{Binding Row.RecordCommand}"
+                            Visibility="{Binding Row.CanRecord, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </StackPanel>
         </DataTemplate>
     </UserControl.Resources>
 
@@ -60,10 +90,18 @@
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
             <StackPanel Margin="0,0,8,24">
                 <TextBlock Text="Nu live" FontSize="20" FontWeight="SemiBold" Margin="0,8,0,12" Visibility="{Binding HasNow, Converter={StaticResource BoolToVis}}"/>
-                <ItemsControl ItemsSource="{Binding Now}" ItemTemplate="{StaticResource SportItem}"/>
+                <ItemsControl ItemsSource="{Binding Now}" ItemTemplate="{StaticResource SportTile}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
 
                 <TextBlock Text="Straks (komende 24 uur)" FontSize="20" FontWeight="SemiBold" Margin="0,20,0,12" Visibility="{Binding HasUpcoming, Converter={StaticResource BoolToVis}}"/>
-                <ItemsControl ItemsSource="{Binding Upcoming}" ItemTemplate="{StaticResource SportItem}"/>
+                <ItemsControl ItemsSource="{Binding Upcoming}" ItemTemplate="{StaticResource SportTile}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
 
                 <TextBlock Text="Sportzenders zonder gids" FontSize="20" FontWeight="SemiBold" Margin="0,20,0,12" Visibility="{Binding HasWithoutGuide, Converter={StaticResource BoolToVis}}"/>
                 <ItemsControl ItemsSource="{Binding WithoutGuide}">

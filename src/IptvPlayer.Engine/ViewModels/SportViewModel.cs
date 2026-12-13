@@ -3,10 +3,21 @@ using System.Windows.Input;
 namespace IptvPlayer.Engine.ViewModels;
 
 /// <summary>Een sportuitzending, met de acties uit de gids (kijken, herinneren, opnemen).</summary>
-public sealed record SportRow(PersonalChannel Channel, string Sport, GuideProgrammeRow Row, double Progress, string WhenText)
+public sealed class SportRow(PersonalChannel channel, string sport, GuideProgrammeRow row, double progress, string whenText) : ObservableObject
 {
-    public string ChannelName => Channel.DisplayName;
-    public string? LogoUrl => Channel.LogoUrl;
+    private string? _previewPath;
+
+    public PersonalChannel Channel => channel;
+    public string Sport => sport;
+    public GuideProgrammeRow Row => row;
+    public double Progress => progress;
+    public string WhenText => whenText;
+    public string ChannelName => channel.DisplayName;
+    public string? LogoUrl => channel.LogoUrl;
+
+    /// <summary>Beeld van de uitzending (alleen bij wat nu loopt); null = het logo tonen.</summary>
+    public string? PreviewPath { get => _previewPath; set { if (Set(ref _previewPath, value)) Raise(nameof(HasPreview)); } }
+    public bool HasPreview => _previewPath is not null;
 }
 
 /// <summary>Een sportzender zonder gidsinformatie: alleen kijken.</summary>
@@ -26,10 +37,18 @@ public sealed class SportViewModel : ObservableObject
     private string _selectedCategory = All;
     private string _searchText = "";
     private DateTime _nextChange = DateTime.MaxValue;
+    private readonly IThumbnailService? _thumbnails;
+    private readonly Func<bool> _busy;
+    private readonly SettingsStore? _settings;
+    private readonly Dictionary<string, DateTime> _shotAt = new();
+    private CancellationTokenSource? _previewCts;
 
     public SportViewModel(Library library, EpgService epg, GuideViewModel guide, Func<DateTime>? utcNow = null,
-        ReminderManager? reminders = null)
+        ReminderManager? reminders = null, IThumbnailService? thumbnails = null, Func<bool>? busy = null, SettingsStore? settings = null)
     {
+        _thumbnails = thumbnails;
+        _busy = busy ?? (() => false);
+        _settings = settings;
         _library = library;
         _epg = epg;
         Guide = guide;
@@ -93,10 +112,15 @@ public sealed class SportViewModel : ObservableObject
                 continue;
             }
 
+            // Een gids noemt soms twee keer (bijna) hetzelfde blok op één zender: sport die voor meer dan de helft
+            // samenvalt met de vorige sportuitzending slaan we over.
+            var coveredUntil = DateTime.MinValue;
             foreach (var p in _epg.Data.Schedule(ch, now, now.AddHours(24)))
             {
                 if (p.StopUtc <= now) continue;
                 if (Sport.Classify(p, sportChannel) is not { } sport) continue;
+                if (p.StartUtc + (p.StopUtc - p.StartUtc) / 2 < coveredUntil) continue;
+                coveredUntil = p.StopUtc;
                 if (_selectedCategory != All && sport != _selectedCategory) continue;
                 if (!Matches(p.Title, p.Description, ch.DisplayName)) continue;
 
@@ -123,8 +147,36 @@ public sealed class SportViewModel : ObservableObject
         WithoutGuide = without;
         _nextChange = nextChange;
 
+        StartPreviews(now);
+
         foreach (var name in new[] { nameof(Now), nameof(Upcoming), nameof(WithoutGuide), nameof(HasNow), nameof(HasUpcoming), nameof(HasWithoutGuide), nameof(IsEmpty) })
             Raise(name);
+    }
+
+    /// <summary>Het laatst bewaarde beeld meteen op de kaart, en oude beelden verversen.</summary>
+    private void StartPreviews(DateTime now)
+    {
+        StopPreviews();
+        if (_thumbnails is null || !(_settings?.Current.ChannelPreviews ?? true)) return;
+
+        var todo = new List<(PersonalChannel, Action<string>)>();
+        foreach (var row in Now)
+        {
+            var key = Previews.Key(row.Channel);
+            row.PreviewPath = _thumbnails.Cached(key);
+            if (!_shotAt.TryGetValue(key, out var at) || now - at > TimeSpan.FromMinutes(30))
+                todo.Add((row.Channel, path => { row.PreviewPath = path; _shotAt[key] = _utcNow(); }));
+        }
+        if (todo.Count == 0) return;
+        _previewCts = new CancellationTokenSource();
+        _ = Previews.CaptureAsync(_thumbnails, todo, _busy, _previewCts.Token);
+    }
+
+    /// <summary>Bij het verlaten van Sport: geen streams meer openen.</summary>
+    public void StopPreviews()
+    {
+        _previewCts?.Cancel();
+        _previewCts = null;
     }
 
     /// <summary>
