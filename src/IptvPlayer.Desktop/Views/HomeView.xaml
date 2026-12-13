@@ -268,20 +268,21 @@
         <Style x:Key="ShelfTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="20"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="8,28,0,8"/>
+            <Setter Property="Margin" Value="8,12,0,4"/>
         </Style>
     </UserControl.Resources>
 
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="32,16,32,40">
+        <!-- Bovenaan uitgelijnd: zo is de hoogte die van de inhoud zelf, waarmee FitPage de schaal bepaalt -->
+        <StackPanel x:Name="PageContent" Margin="32,8,32,8" VerticalAlignment="Top" SizeChanged="Page_SizeChanged">
 
             <!-- Bovenaan: het laatste dat je bekeek (groot) met de rest van "verder kijken" ernaast; anders een welkom -->
-            <TextBlock Style="{StaticResource ShelfTitle}" Margin="8,12,0,8">
+            <TextBlock Style="{StaticResource ShelfTitle}" Margin="8,4,0,4">
                 <TextBlock.Text>
                     <Binding Path="Greeting"/>
                 </TextBlock.Text>
             </TextBlock>
-            <Grid Height="352">
+            <Grid Height="276">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -305,7 +306,7 @@
                         </Image>
 
                         <!-- Met "verder kijken" -->
-                        <Grid Margin="40,32" Visibility="{Binding HasHero, Converter={StaticResource BoolToVis}}">
+                        <Grid Margin="40,16" Visibility="{Binding HasHero, Converter={StaticResource BoolToVis}}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -315,11 +316,11 @@
                                 <TextBlock Foreground="{StaticResource AccentBrush}" FontSize="11" FontWeight="SemiBold">
                                     <Run Text="VERDER KIJKEN  ·  "/><Run Text="{Binding Hero.Badge, Mode=OneWay}"/>
                                 </TextBlock>
-                                <TextBlock Text="{Binding Hero.Title}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="44" FontWeight="SemiBold"
-                                           TextWrapping="Wrap" MaxHeight="112" TextTrimming="CharacterEllipsis" Margin="0,8,0,0"/>
+                                <TextBlock Text="{Binding Hero.Title}" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="36" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" MaxHeight="92" TextTrimming="CharacterEllipsis" Margin="0,8,0,0"/>
                                 <TextBlock Text="{Binding Hero.Subtitle}" Foreground="#C4C4C4" FontSize="14" Margin="0,8,0,16" TextTrimming="CharacterEllipsis"/>
                                 <ProgressBar Height="4" Width="320" HorizontalAlignment="Left" Minimum="0" Maximum="1"
-                                             Value="{Binding Hero.Progress, Mode=OneWay}" Margin="0,0,0,24"/>
+                                             Value="{Binding Hero.Progress, Mode=OneWay}" Margin="0,0,0,16"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button Style="{StaticResource PrimaryButton}" Padding="24,12" FontSize="14" Command="{Binding Hero.OpenCommand}">
                                         <StackPanel Orientation="Horizontal">
@@ -335,7 +336,7 @@
                                 </StackPanel>
                             </StackPanel>
 
-                            <Grid Grid.Column="1" Width="187" Height="280" Margin="32,0,8,0" VerticalAlignment="Center">
+                            <Grid Grid.Column="1" Width="144" Height="216" Margin="32,0,8,0" VerticalAlignment="Center">
                                 <Border x:Name="HeroPosterMask" CornerRadius="12" Background="Black"/>
                                 <Image Source="{Binding Hero.ImageUrl, Converter={StaticResource UrlToImage}, ConverterParameter=400, IsAsync=True}" Stretch="UniformToFill">
                                     <Image.OpacityMask>
@@ -346,7 +347,7 @@
                         </Grid>
 
                         <!-- Zonder: een welkom -->
-                        <Grid Margin="40,32" Visibility="{Binding HasHero, Converter={StaticResource InverseBoolToVis}}">
+                        <Grid Margin="40,16" Visibility="{Binding HasHero, Converter={StaticResource InverseBoolToVis}}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -385,13 +386,6 @@
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemContainerStyle>
-                            <Style TargetType="ContentPresenter">
-                                <Setter Property="LayoutTransform">
-                                    <Setter.Value><ScaleTransform ScaleX="1.272" ScaleY="1.272"/></Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ItemsControl.ItemContainerStyle>
                     </ItemsControl>
                 </ScrollViewer>
             </Grid>
@@ -409,7 +403,7 @@
 
             <!-- Films -->
             <StackPanel Visibility="{Binding HasMovies, Converter={StaticResource BoolToVis}}">
-                <StackPanel Orientation="Horizontal" Margin="8,28,0,8">
+                <StackPanel Orientation="Horizontal" Margin="8,12,0,4">
                     <TextBlock Text="Films" Style="{StaticResource ShelfTitle}" Margin="0" VerticalAlignment="Center"/>
                     <Button Style="{StaticResource PillButton}" Content="Alles  ›" Command="{Binding MoviesCommand}" Margin="16,0,0,0" Padding="12,4" FontSize="12"/>
                 </StackPanel>
@@ -424,7 +418,7 @@
 
             <!-- Series -->
             <StackPanel Visibility="{Binding HasSeries, Converter={StaticResource BoolToVis}}">
-                <StackPanel Orientation="Horizontal" Margin="8,28,0,8">
+                <StackPanel Orientation="Horizontal" Margin="8,12,0,4">
                     <TextBlock Text="Series" Style="{StaticResource ShelfTitle}" Margin="0" VerticalAlignment="Center"/>
                     <Button Style="{StaticResource PillButton}" Content="Alles  ›" Command="{Binding SeriesCommand}" Margin="16,0,0,0" Padding="12,4" FontSize="12"/>
                 </StackPanel>

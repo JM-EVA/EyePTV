@@ -21,10 +21,28 @@ public partial class HomeView : UserControl
         IsVisibleChanged += (_, _) => { if (!IsVisible) StopHover(); };
         Unloaded += (_, _) => StopHover();
         DataContextChanged += (_, _) => UpdateLiveLimit();
+        SizeChanged += (_, _) => FitPage();
     }
 
     private const double CardSlotWidth = 282; // kaart van 250, plus 20 rand van de knop en 12 ruimte
     private const int LiveRows = 2;
+
+    private const double MinPageScale = 0.65; // kleiner wordt onleesbaar; dan liever scrollen
+
+    private void Page_SizeChanged(object sender, SizeChangedEventArgs e) => FitPage();
+
+    /// <summary>
+    /// Verkleint het hele beginscherm tot het zonder verticaal scrollen in het venster past. Kleiner geschaald passen er
+    /// ook meer kaarten naast elkaar; de rijen zenders en planken volgen dat vanzelf.
+    /// </summary>
+    private void FitPage()
+    {
+        if (PageScroll.ActualHeight <= 0 || PageContent.ActualHeight <= 0) return;
+        var margin = PageContent.Margin.Top + PageContent.Margin.Bottom; // de marge schaalt niet mee
+        var scale = Math.Clamp((PageScroll.ActualHeight - margin) / PageContent.ActualHeight, MinPageScale, 1);
+        if (PageContent.LayoutTransform is ScaleTransform current && Math.Abs(current.ScaleY - scale) < 0.005) return;
+        PageContent.LayoutTransform = new ScaleTransform(scale, scale);
+    }
 
     /// <summary>Altijd twee rijen zenders; een breder venster toont er meer naast elkaar.</summary>
     private void LiveGrid_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateLiveLimit();
