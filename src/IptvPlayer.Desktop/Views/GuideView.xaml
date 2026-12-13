@@ -36,7 +36,7 @@
                                 <Setter TargetName="Box" Property="Opacity" Value="0.4"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsNow}" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="#33E5142A"/>
+                                <Setter TargetName="Box" Property="Background" Value="#2BFFFFFF"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                 <Setter TargetName="Box" Property="Background" Value="{StaticResource SelectedBrush}"/>
