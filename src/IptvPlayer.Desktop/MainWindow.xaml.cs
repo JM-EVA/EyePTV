@@ -37,7 +37,10 @@ public partial class MainWindow : Window
             else if (!_vm.IsMini) Dispatcher.BeginInvoke(() =>
             {
                 if (_vm.Channels is not { Current: not null, IsCasting: false } || !_vm.IsChannelsActive) return;
-                WindowState = WindowState.Normal;
+                // Terughalen zonder de focus af te pakken van het programma waar je mee bezig bent.
+                var before = _stateBeforeMinimize;
+                ShowWindow(new WindowInteropHelper(this).Handle, 4); // SW_SHOWNOACTIVATE
+                _stateBeforeMinimize = before;
                 _vm.IsMini = true;
             });
         };
@@ -84,14 +87,16 @@ public partial class MainWindow : Window
             MinWidth = 240;
             MinHeight = 150;
             Width = 480;
-            Height = 280;
+            Height = 270;
             var area = SystemParameters.WorkArea;
             Left = area.Right - Width - 24;
             Top = area.Bottom - Height - 24;
             Topmost = true;
+            HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(KeepVideoShape);
         }
         else
         {
+            HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.RemoveHook(KeepVideoShape);
             Topmost = false;
             MinWidth = 900;
             MinHeight = 560;
@@ -140,6 +145,22 @@ public partial class MainWindow : Window
     }
 
     private Rect? _boundsBeforeFullscreen;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hwnd, int command);
+
+    /// <summary>Het kleine venster houdt bij het vergroten 16:9, zodat er geen zwarte randen naast het beeld komen.</summary>
+    private static IntPtr KeepVideoShape(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg != 0x0214) return IntPtr.Zero; // WM_SIZING
+        var r = System.Runtime.InteropServices.Marshal.PtrToStructure<NativeRect>(lParam);
+        var edge = (int)wParam; // 1 links, 2 rechts, 3 boven, 4 linksboven, 5 rechtsboven, 6 onder, 7 linksonder, 8 rechtsonder
+        if (edge is 3 or 6) r.Right = r.Left + (r.Bottom - r.Top) * 16 / 9;
+        else if (edge is 4 or 5) r.Top = r.Bottom - (r.Right - r.Left) * 9 / 16;
+        else r.Bottom = r.Top + (r.Right - r.Left) * 9 / 16;
+        System.Runtime.InteropServices.Marshal.StructureToPtr(r, lParam, false);
+        handled = true;
+        return 1;
+    }
 
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
     private struct NativeRect { public int Left, Top, Right, Bottom; }
@@ -192,11 +213,6 @@ public partial class MainWindow : Window
             _vm.IsFullscreen = false;
             e.Handled = true;
         }
-        else if (e.Key == Key.Escape && _vm.IsMini)
-        {
-            _vm.IsMini = false;
-            e.Handled = true;
-        }
         else if (e.Key == Key.Escape && _vm.IsChannelsActive && _vm.Channels.IsTheater)
         {
             _vm.Channels.IsTheater = false;
@@ -242,9 +258,8 @@ public partial class MainWindow : Window
 
     private void OnThreadMessage(ref MSG msg, ref bool handled)
     {
-        if (msg.message != WmKeyDown || (int)msg.wParam != VkEscape || !(_vm.IsFullscreen || _vm.IsMini)) return;
+        if (msg.message != WmKeyDown || (int)msg.wParam != VkEscape || !_vm.IsFullscreen) return;
         _vm.IsFullscreen = false;
-        _vm.IsMini = false;
         handled = true;
     }
 

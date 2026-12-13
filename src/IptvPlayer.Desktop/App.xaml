@@ -932,7 +932,7 @@
 
         <shell:WindowChrome x:Key="ChromeNormal" CaptionHeight="38" ResizeBorderThickness="6" GlassFrameThickness="0"
                             CornerRadius="0" UseAeroCaptionButtons="False"/>
-        <shell:WindowChrome x:Key="ChromeMini" CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0"
+        <shell:WindowChrome x:Key="ChromeMini" CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0"
                             CornerRadius="0" UseAeroCaptionButtons="False"/>
         <shell:WindowChrome x:Key="ChromeFullscreen" CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0"
                             CornerRadius="0" UseAeroCaptionButtons="False"/>
@@ -1003,9 +1003,9 @@
                 <Trigger Property="WindowState" Value="Maximized">
                     <Setter Property="Padding" Value="8"/>
                 </Trigger>
-                <!-- Beeld-in-beeld: geen titelbalk, wel een rand om aan te trekken (het beeld zelf vangt de muis op) -->
+                <!-- Beeld-in-beeld: geen titelbalk en geen rand; vergroten gaat via de randen van het beeld (MiniOverlay) -->
                 <DataTrigger Binding="{Binding IsMini}" Value="True">
-                    <Setter Property="Padding" Value="6"/>
+                    <Setter Property="Padding" Value="0"/>
                     <Setter Property="svc:Chrome.HideTitleBar" Value="True"/>
                     <Setter Property="shell:WindowChrome.WindowChrome" Value="{StaticResource ChromeMini}"/>
                 </DataTrigger>
