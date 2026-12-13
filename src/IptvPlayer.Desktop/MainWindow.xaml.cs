@@ -13,7 +13,9 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _recordTimer;
     private readonly DispatcherTimer _connectionTimer;
     private WindowState _stateBeforeFullscreen = WindowState.Normal;
-    private bool _pipAuto;
+    private WindowState _stateBeforeMinimize = WindowState.Maximized;
+    private WindowState _stateBeforeMini;
+    private Rect _boundsBeforeMini;
 
     public MainWindow(MainViewModel vm)
     {
@@ -28,22 +30,16 @@ public partial class MainWindow : Window
         // Erotiek wordt weer verborgen zodra je het venster minimaliseert.
         StateChanged += (_, _) => { if (WindowState == WindowState.Minimized) _vm.AdultLock.Lock(); };
 
-        // Minimaliseren terwijl er iets speelt: het beeld gaat in het zwevende venster door; terugkomen sluit het weer.
+        // Minimaliseren terwijl er iets speelt: het venster wordt het zwevende venster (zonder de speler te herstarten).
         StateChanged += (_, _) =>
         {
-            if (WindowState == WindowState.Minimized)
+            if (WindowState != WindowState.Minimized) _stateBeforeMinimize = WindowState;
+            else if (!_vm.IsMini) Dispatcher.BeginInvoke(() =>
             {
-                if (_vm.Channels is { Current: not null, IsCasting: false } && !PipWindow.IsOpen && Application.Current is App { Player: { } player })
-                {
-                    PipWindow.Open(_vm.Channels, player);
-                    _pipAuto = PipWindow.IsOpen;
-                }
-            }
-            else if (_pipAuto)
-            {
-                _pipAuto = false;
-                PipWindow.CloseCurrent();
-            }
+                if (_vm.Channels is not { Current: not null, IsCasting: false } || !_vm.IsChannelsActive) return;
+                WindowState = WindowState.Normal;
+                _vm.IsMini = true;
+            });
         };
 
         // Esc moet volledig scherm sluiten, ook als de toetsenbordfocus nergens in de WPF-controls zit
@@ -73,6 +69,38 @@ public partial class MainWindow : Window
             splashParent.Children.Remove(SplashScreen);
         if (e.PropertyName == nameof(MainViewModel.IsFullscreen))
             ApplyFullscreen(_vm.IsFullscreen);
+        if (e.PropertyName == nameof(MainViewModel.IsMini))
+            ApplyMini(_vm.IsMini);
+    }
+
+    /// <summary>Beeld-in-beeld: dit venster klein, rechtsonder en bovenop; terug naar de vorige grootte. Het videovlak blijft hetzelfde.</summary>
+    private void ApplyMini(bool mini)
+    {
+        if (mini)
+        {
+            _stateBeforeMini = _stateBeforeMinimize;
+            WindowState = WindowState.Normal;
+            _boundsBeforeMini = new Rect(Left, Top, Width, Height);
+            MinWidth = 240;
+            MinHeight = 150;
+            Width = 480;
+            Height = 280;
+            var area = SystemParameters.WorkArea;
+            Left = area.Right - Width - 24;
+            Top = area.Bottom - Height - 24;
+            Topmost = true;
+        }
+        else
+        {
+            Topmost = false;
+            MinWidth = 900;
+            MinHeight = 560;
+            Left = _boundsBeforeMini.Left;
+            Top = _boundsBeforeMini.Top;
+            Width = _boundsBeforeMini.Width;
+            Height = _boundsBeforeMini.Height;
+            WindowState = _stateBeforeMini;
+        }
     }
 
     private void ApplyFullscreen(bool fullscreen)
@@ -164,6 +192,11 @@ public partial class MainWindow : Window
             _vm.IsFullscreen = false;
             e.Handled = true;
         }
+        else if (e.Key == Key.Escape && _vm.IsMini)
+        {
+            _vm.IsMini = false;
+            e.Handled = true;
+        }
         else if (e.Key == Key.Escape && _vm.IsChannelsActive && _vm.Channels.IsTheater)
         {
             _vm.Channels.IsTheater = false;
@@ -209,8 +242,9 @@ public partial class MainWindow : Window
 
     private void OnThreadMessage(ref MSG msg, ref bool handled)
     {
-        if (msg.message != WmKeyDown || (int)msg.wParam != VkEscape || !_vm.IsFullscreen) return;
+        if (msg.message != WmKeyDown || (int)msg.wParam != VkEscape || !(_vm.IsFullscreen || _vm.IsMini)) return;
         _vm.IsFullscreen = false;
+        _vm.IsMini = false;
         handled = true;
     }
 

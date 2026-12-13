@@ -19,7 +19,6 @@ public partial class ChannelsView : UserControl
         // De speler leeft in de app zelf; hier koppelen we alleen het beeld eraan.
         if (Application.Current is App app && app.Player is not null)
             VideoView.MediaPlayer = app.Player.MediaPlayer;
-        PipWindow.MainVideo = VideoView;
 
         // Als de programmagids verandert, scrollen we naar het programma dat nu loopt.
         if (Vm is { } vm && !ReferenceEquals(vm, _subscribedTo))
@@ -32,6 +31,9 @@ public partial class ChannelsView : UserControl
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        // De bediening boven het beeld bestaat alleen in het zwevende venster (anders zou ze klikken op het beeld opvangen).
+        if (e.PropertyName == nameof(ChannelsViewModel.IsMini) && Vm is { } mini && Window.GetWindow(this) is { DataContext: MainViewModel main } window)
+            VideoView.Content = mini.IsMini ? MiniOverlay.Create(mini, window, () => main.IsMini = false) : null;
         if (e.PropertyName != nameof(ChannelsViewModel.Schedule) || Vm is not { } vm) return;
         var target = vm.Schedule.FirstOrDefault(p => p.IsNow) ?? vm.Schedule.FirstOrDefault();
         if (target is null) return;
@@ -43,8 +45,7 @@ public partial class ChannelsView : UserControl
 
     private void Pip_Click(object sender, RoutedEventArgs e)
     {
-        if (PipWindow.IsOpen) { PipWindow.CloseCurrent(); return; }
-        if (Vm is { } vm && Application.Current is App { Player: { } player }) PipWindow.Open(vm, player);
+        if (Window.GetWindow(this)?.DataContext is MainViewModel main) main.IsMini = !main.IsMini;
     }
 
     // ---- Opnemen ----

@@ -57,6 +57,18 @@ public static class BrowseTests
             Assert.True(vm.ShowSidePanels);
         });
 
+        yield return T("beeld-in-beeld verbergt alles behalve het beeld, zonder de speler te raken", () =>
+        {
+            var (tmp, vm, _) = Create();
+            using var _t = tmp;
+            vm.SelectKind(ContentKind.Movie);
+            vm.BrowseTitles[0].PlayCommand.Execute(null);
+            vm.IsMini = true;
+            Assert.True(!vm.ShowChrome && !vm.ShowSidePanels);
+            vm.IsMini = false;
+            Assert.True(vm.ShowChrome && vm.ShowSidePanels);
+        });
+
         yield return T("zoeken filtert de posters", () =>
         {
             var (tmp, vm, _) = Create();

@@ -54,6 +54,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
         Channels.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ChannelsViewModel.SelectedKind)) RaiseKindActive();
+            if (e.PropertyName == nameof(ChannelsViewModel.Current) && Channels.Current is null) IsMini = false;
         };
 
         ShowChannelsCommand = new RelayCommand(ShowChannels);
@@ -182,13 +183,31 @@ public sealed class MainViewModel : ObservableObject, INavigator
         set
         {
             if (!Set(ref _isFullscreen, value)) return;
+            if (value) IsMini = false;
             Channels.IsFullscreen = value;
             Raise(nameof(ShowNav));
             Raise(nameof(ShowBanner));
         }
     }
 
-    public bool ShowNav => !_isFullscreen || _current != Channels;
+    public bool ShowNav => !_isMini && (!_isFullscreen || _current != Channels);
+
+    private bool _isMini;
+
+    /// <summary>Beeld-in-beeld: het venster zelf wordt klein en blijft bovenop. De speler wordt niet herstart. Alleen als er iets speelt (niet bij casten).</summary>
+    public bool IsMini
+    {
+        get => _isMini;
+        set
+        {
+            if (value && (_current != Channels || Channels.Current is null || Channels.IsCasting)) return;
+            if (value) IsFullscreen = false;
+            if (!Set(ref _isMini, value)) return;
+            Channels.IsMini = value;
+            Raise(nameof(ShowNav));
+            Raise(nameof(ShowBanner));
+        }
+    }
 
     /// <summary>Melding bovenin als er nieuwe zenders te beoordelen zijn.</summary>
     public string? BannerText
@@ -205,7 +224,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
     }
 
     public bool HasBanner => !string.IsNullOrEmpty(_bannerText);
-    public bool ShowBanner => HasBanner && !_isFullscreen;
+    public bool ShowBanner => HasBanner && !_isFullscreen && !_isMini;
 
     // ---- Navigatie ----
 
@@ -306,6 +325,7 @@ public sealed class MainViewModel : ObservableObject, INavigator
         if (_current != Channels) return;
         if (Channels.Current is not null) Channels.Stop();
         IsFullscreen = false;
+        IsMini = false;
     }
 
     // ---- Opstarten ----

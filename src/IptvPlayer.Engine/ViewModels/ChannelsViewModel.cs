@@ -289,7 +289,20 @@ public sealed partial class ChannelsViewModel : ObservableObject
     }
 
     /// <summary>In volledig scherm verbergen we lijst en menu.</summary>
-    public bool ShowChrome => !_isFullscreen;
+    public bool ShowChrome => !_isFullscreen && !_isMini;
+
+    /// <summary>Beeld-in-beeld: het venster is klein en altijd bovenop, met alleen het beeld (gezet door <see cref="MainViewModel"/>).</summary>
+    public bool IsMini
+    {
+        get => _isMini;
+        set
+        {
+            if (!Set(ref _isMini, value)) return;
+            Raise(nameof(ShowChrome));
+            Raise(nameof(ShowSidePanels));
+        }
+    }
+    private bool _isMini;
 
     /// <summary>Theatermodus: het beeld vult het venster naast het menu; de lijst en de programma-informatie verdwijnen.</summary>
     public bool IsTheater
@@ -303,7 +316,7 @@ public sealed partial class ChannelsViewModel : ObservableObject
     private bool _isTheater;
 
     /// <summary>Lijst en programma-informatie: weg in volledig scherm, en in theatermodus zolang er iets gekozen is.</summary>
-    public bool ShowSidePanels => !_isFullscreen && !(_isTheater && _current is not null);
+    public bool ShowSidePanels => ShowChrome && !(_isTheater && _current is not null);
 
     public int Volume
     {
