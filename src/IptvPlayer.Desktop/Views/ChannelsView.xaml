@@ -357,7 +357,6 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- Startscherm: wat je ziet zolang er niets speelt. De videospeler (een eigen Windows-venster) wordt dan verborgen,
@@ -409,258 +408,272 @@
                 </vlc:VideoView.Style>
             </vlc:VideoView>
 
-            <!-- Bediening -->
-            <Border Grid.Row="1" Background="{StaticResource PanelBrush}" Padding="16,12,16,8"
-                    Visibility="{Binding ShowChrome, Converter={StaticResource BoolToVis}}">
-                <StackPanel>
-                    <!-- Audiosporen en ondertitels: alleen bij films en afleveringen -->
-                    <StackPanel Margin="0,0,0,12" Visibility="{Binding ShowTrackRow, Converter={StaticResource BoolToVis}}">
-                        <DockPanel LastChildFill="False">
-                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"
-                                        Visibility="{Binding HasAudioChoice, Converter={StaticResource BoolToVis}}" Margin="0,0,16,0">
-                                <TextBlock Text="Audio" Style="{StaticResource DimText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <ComboBox MinWidth="180" ItemsSource="{Binding AudioTracks}"
-                                          SelectedItem="{Binding SelectedAudioTrack, Mode=TwoWay}" DisplayMemberPath="Name"/>
-                            </StackPanel>
-                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"
-                                        Visibility="{Binding HasSubtitleChoice, Converter={StaticResource BoolToVis}}" Margin="0,0,16,0">
-                                <TextBlock Text="Ondertitels" Style="{StaticResource DimText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <ComboBox MinWidth="180" ItemsSource="{Binding SubtitleTracks}"
-                                          SelectedItem="{Binding SelectedSubtitleTrack, Mode=TwoWay}" DisplayMemberPath="Name"/>
-                            </StackPanel>
+            <!-- Onderkant: links de bediening en programma-informatie, rechts de tv-gids over de volle hoogte daarvan -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel x:Name="BottomLeft" VerticalAlignment="Top">
+                    <!-- Bediening -->
+                    <Border Background="{StaticResource PanelBrush}" Padding="16,12,16,8"
+                            Visibility="{Binding ShowChrome, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <!-- Audiosporen en ondertitels: alleen bij films en afleveringen -->
+                            <StackPanel Margin="0,0,0,12" Visibility="{Binding ShowTrackRow, Converter={StaticResource BoolToVis}}">
+                                <DockPanel LastChildFill="False">
+                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"
+                                                Visibility="{Binding HasAudioChoice, Converter={StaticResource BoolToVis}}" Margin="0,0,16,0">
+                                        <TextBlock Text="Audio" Style="{StaticResource DimText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <ComboBox MinWidth="180" ItemsSource="{Binding AudioTracks}"
+                                                  SelectedItem="{Binding SelectedAudioTrack, Mode=TwoWay}" DisplayMemberPath="Name"/>
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"
+                                                Visibility="{Binding HasSubtitleChoice, Converter={StaticResource BoolToVis}}" Margin="0,0,16,0">
+                                        <TextBlock Text="Ondertitels" Style="{StaticResource DimText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <ComboBox MinWidth="180" ItemsSource="{Binding SubtitleTracks}"
+                                                  SelectedItem="{Binding SelectedSubtitleTrack, Mode=TwoWay}" DisplayMemberPath="Name"/>
+                                    </StackPanel>
                             
-                        </DockPanel>
+                                </DockPanel>
 
                         
-                    </StackPanel>
+                            </StackPanel>
 
-                    <!-- Opnemen: alleen bij live-tv -->
-                    <DockPanel Margin="0,0,0,12" LastChildFill="False" Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}">
-                        <Button DockPanel.Dock="Left" Style="{StaticResource RecordButton}" Padding="16,4" Click="RecordMenuButton_Click"
-                                Visibility="{Binding ShowRecordButton, Converter={StaticResource BoolToVis}}"
-                                ToolTip="Opnemen: dit programma, een bepaalde tijd of tot je zelf stopt">
-                            <TextBlock><Run Text="● Opnemen"/><Run Text="  ▾"/></TextBlock>
-                        </Button>
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"
-                                    Visibility="{Binding IsRecordingCurrent, Converter={StaticResource BoolToVis}}">
-                            <Button Style="{StaticResource RecordedButton}" Padding="16,4" Command="{Binding RecordCommand}" CommandParameter="stop"
-                                    Content="Opname stoppen"/>
-                            <TextBlock Text="{Binding RecordingText}" Foreground="#FF6B64" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                            <!-- Pauze en spoelen: alleen bij films, afleveringen en terugkijken -->
+                            <DockPanel Margin="0,0,0,8" LastChildFill="True"
+                                       Visibility="{Binding ShowTransport, Converter={StaticResource BoolToVis}}">
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,12,0">
+                                    <Button Content="−15 s" Command="{Binding SeekBackCommand}" ToolTip="15 seconden terug (←)"
+                                            Padding="12,4" Margin="0,0,8,0" IsEnabled="{Binding CanSeek}"/>
+                                    <!-- Staat de video stil, dan zie je een afspeelknop; speelt hij, dan een pauzeknop -->
+                                    <Button Command="{Binding TogglePauseCommand}" Padding="16,4" Margin="0,0,8,0" MinWidth="44"
+                                            ToolTip="Pauze / verder (spatiebalk)">
+                                        <Viewbox Width="14" Height="14">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Fill="{StaticResource TextBrush}">
+                                                    <Path.Style>
+                                                        <Style TargetType="Path">
+                                                            <Setter Property="Data" Value="{StaticResource PauseIcon}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                                                    <Setter Property="Data" Value="{StaticResource PlayIcon}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Path.Style>
+                                                </Path>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Button>
+                                    <Button Content="+15 s" Command="{Binding SeekForwardCommand}" ToolTip="15 seconden vooruit (→)"
+                                            Padding="12,4" IsEnabled="{Binding CanSeek}"/>
+                                </StackPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding PositionText}" VerticalAlignment="Center"
+                                           Margin="12,0,0,0" MinWidth="110" TextAlignment="Right"/>
+                                <Slider x:Name="SeekSlider" Minimum="0" Maximum="1" VerticalAlignment="Center"
+                                        Value="{Binding PositionFraction, Mode=OneWay}"
+                                        IsEnabled="{Binding CanSeek}" IsMoveToPointEnabled="True"
+                                        PreviewMouseLeftButtonDown="SeekSlider_PreviewMouseLeftButtonDown"
+                                        PreviewMouseLeftButtonUp="SeekSlider_PreviewMouseLeftButtonUp"/>
+                            </DockPanel>
+
+                            <!-- Eén rij: opnemen (alleen bij live-tv), daarnaast de knoppen en het volume, dan de status -->
+                            <DockPanel LastChildFill="True">
+                                <!-- Alles in de rij evenredig groter -->
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,16,0">
+                                    <StackPanel.LayoutTransform>
+                                        <ScaleTransform ScaleX="1.25" ScaleY="1.25"/>
+                                    </StackPanel.LayoutTransform>
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0">
+                                    <Button Style="{StaticResource RecordButton}" Padding="16,4" Click="RecordMenuButton_Click"
+                                            Visibility="{Binding ShowRecordButton, Converter={StaticResource BoolToVis}}"
+                                            ToolTip="Opnemen: dit programma, een bepaalde tijd of tot je zelf stopt">
+                                        <TextBlock><Run Text="● Opnemen"/><Run Text="  ▾"/></TextBlock>
+                                    </Button>
+                                    <StackPanel Orientation="Horizontal"
+                                                Visibility="{Binding IsRecordingCurrent, Converter={StaticResource BoolToVis}}">
+                                        <Button Style="{StaticResource RecordedButton}" Padding="16,4" Command="{Binding RecordCommand}" CommandParameter="stop"
+                                                Content="Opname stoppen"/>
+                                        <TextBlock Text="{Binding RecordingText}" Foreground="#FF6B64" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Text="● Er staat een opname gepland voor deze zender" Foreground="#FF6B64" FontSize="12"
+                                               VerticalAlignment="Center" Margin="16,0,0,0"
+                                               Visibility="{Binding HasPlannedRecording, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                    <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleTheaterCommand}" Margin="0,0,4,0"
+                                            ToolTip="Theatermodus (T): groot beeld, menu links blijft zichtbaar">
+                                        <Viewbox Width="16" Height="16">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"
+                                                      StrokeLineJoin="Round" Data="M3,6 L21,6 L21,18 L3,18 Z"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Button>
+                                    <Button x:Name="PipButton" Style="{StaticResource SubtleButton}" Click="Pip_Click" Margin="0,0,4,0"
+                                            ToolTip="Zwevend venster (beeld-in-beeld): blijft bovenop andere programma's, in grootte aan te passen">
+                                        <Viewbox Width="16" Height="16">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                      Data="M19,11h-8v6h8V11z M21,3H3C1.9,3,1,3.9,1,5v14c0,1.1,0.9,2,2,2h18c1.1,0,2-0.9,2-2V5C23,3.9,22.1,3,21,3z M21,19.0H3V4.98h18V19.0z"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Button>
+                                    <Button x:Name="CastButton" ToolTip="{Binding CastTooltip}" Click="Cast_Click" Margin="0,0,4,0"
+                                            Visibility="{Binding ShowCastButton, Converter={StaticResource BoolToVis}}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SubtleButton}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCasting}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <Viewbox Width="16" Height="16">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                      Data="M21,3H3C1.9,3,1,3.9,1,5v3h2V5h18v14h-7v2h7c1.1,0,2-0.9,2-2V5C23,3.9,22.1,3,21,3z M1,18v3h3C4,19.3,2.7,18,1,18z M1,14v2c2.8,0,5,2.2,5,5h2C8,17.1,4.9,14,1,14z M1,10v2c4.9,0,9,4.1,9,9h2C12,14.9,6.1,10,1,10z"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Button>
+                                    <Button x:Name="AlternativesButton" Style="{StaticResource SubtleButton}" Content="{Binding AlternativesText}"
+                                            ToolTip="Dezelfde zender via een andere stream" Click="Alternatives_Click" Margin="0,0,12,0"
+                                            Visibility="{Binding HasAlternatives, Converter={StaticResource BoolToVis}}"/>
+                                    <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding IsMuted}"
+                                                  ToolTip="Dempen" Margin="0,0,8,0"/>
+                                    <Slider Width="110" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
                         </StackPanel>
-                        <TextBlock DockPanel.Dock="Left" Text="● Er staat een opname gepland voor deze zender" Foreground="#FF6B64" FontSize="12"
-                                   VerticalAlignment="Center" Margin="16,0,0,0"
-                                   Visibility="{Binding HasPlannedRecording, Converter={StaticResource BoolToVis}}"/>
-                    </DockPanel>
+                    </Border>
 
-                    <!-- Pauze en spoelen: alleen bij films, afleveringen en terugkijken -->
-                    <DockPanel Margin="0,0,0,8" LastChildFill="True"
-                               Visibility="{Binding ShowTransport, Converter={StaticResource BoolToVis}}">
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,12,0">
-                            <Button Content="−15 s" Command="{Binding SeekBackCommand}" ToolTip="15 seconden terug (←)"
-                                    Padding="12,4" Margin="0,0,8,0" IsEnabled="{Binding CanSeek}"/>
-                            <!-- Staat de video stil, dan zie je een afspeelknop; speelt hij, dan een pauzeknop -->
-                            <Button Command="{Binding TogglePauseCommand}" Padding="16,4" Margin="0,0,8,0" MinWidth="44"
-                                    ToolTip="Pauze / verder (spatiebalk)">
-                                <Viewbox Width="14" Height="14">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Fill="{StaticResource TextBrush}">
-                                            <Path.Style>
-                                                <Style TargetType="Path">
-                                                    <Setter Property="Data" Value="{StaticResource PauseIcon}"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsPaused}" Value="True">
-                                                            <Setter Property="Data" Value="{StaticResource PlayIcon}"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Path.Style>
-                                        </Path>
-                                    </Canvas>
-                                </Viewbox>
-                            </Button>
-                            <Button Content="+15 s" Command="{Binding SeekForwardCommand}" ToolTip="15 seconden vooruit (→)"
-                                    Padding="12,4" IsEnabled="{Binding CanSeek}"/>
-                        </StackPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding PositionText}" VerticalAlignment="Center"
-                                   Margin="12,0,0,0" MinWidth="110" TextAlignment="Right"/>
-                        <Slider x:Name="SeekSlider" Minimum="0" Maximum="1" VerticalAlignment="Center"
-                                Value="{Binding PositionFraction, Mode=OneWay}"
-                                IsEnabled="{Binding CanSeek}" IsMoveToPointEnabled="True"
-                                PreviewMouseLeftButtonDown="SeekSlider_PreviewMouseLeftButtonDown"
-                                PreviewMouseLeftButtonUp="SeekSlider_PreviewMouseLeftButtonUp"/>
-                    </DockPanel>
+                    <!-- Programma-informatie -->
+                    <Border Background="{StaticResource PanelBrush}" Padding="16,8,16,12" Height="240"
+                            Visibility="{Binding ShowSidePanels, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <StackPanel>
+                                <DockPanel Visibility="{Binding IsReplay, Converter={StaticResource BoolToVis}}" Margin="0,0,0,4">
+                                    <Button DockPanel.Dock="Right" Content="Terug naar live" Command="{Binding BackToLiveCommand}"
+                                            Style="{StaticResource AccentButton}" Padding="12,4"/>
+                                    <TextBlock Text="Terugkijken" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
+                                               FontSize="12" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock Text="{Binding NowTitle}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding NowTime}" Style="{StaticResource DimText}" Margin="0,2,0,8"/>
+                                <!-- Bij films, afleveringen en terugkijken is de spoelbalk hierboven de voortgang: geen tweede balk -->
+                                <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Height="4" Margin="0,0,0,8">
+                                    <ProgressBar.Style>
+                                        <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowTransport}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ProgressBar.Style>
+                                </ProgressBar>
+                                <TextBlock Text="{Binding NowDescription}" TextWrapping="Wrap" MaxHeight="64"
+                                           TextTrimming="CharacterEllipsis" Foreground="{StaticResource DimBrush}"/>
+                                <TextBlock Text="{Binding NextText}" Margin="0,8,0,0"/>
+                            </StackPanel>
 
-                    <DockPanel LastChildFill="True">
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleTheaterCommand}" Margin="0,0,4,0"
-                                    ToolTip="Theatermodus (T): groot beeld, menu links blijft zichtbaar">
-                                <Viewbox Width="16" Height="16">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"
-                                              StrokeLineJoin="Round" Data="M3,6 L21,6 L21,18 L3,18 Z"/>
-                                    </Canvas>
-                                </Viewbox>
-                            </Button>
-                            <Button x:Name="PipButton" Style="{StaticResource SubtleButton}" Click="Pip_Click" Margin="0,0,4,0"
-                                    ToolTip="Zwevend venster (beeld-in-beeld): blijft bovenop andere programma's, in grootte aan te passen">
-                                <Viewbox Width="16" Height="16">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              Data="M19,11h-8v6h8V11z M21,3H3C1.9,3,1,3.9,1,5v14c0,1.1,0.9,2,2,2h18c1.1,0,2-0.9,2-2V5C23,3.9,22.1,3,21,3z M21,19.0H3V4.98h18V19.0z"/>
-                                    </Canvas>
-                                </Viewbox>
-                            </Button>
-                            <Button x:Name="CastButton" ToolTip="{Binding CastTooltip}" Click="Cast_Click" Margin="0,0,4,0"
-                                    Visibility="{Binding ShowCastButton, Converter={StaticResource BoolToVis}}">
-                                <Button.Style>
-                                    <Style TargetType="Button" BasedOn="{StaticResource SubtleButton}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsCasting}" Value="True">
-                                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                                <Viewbox Width="16" Height="16">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              Data="M21,3H3C1.9,3,1,3.9,1,5v3h2V5h18v14h-7v2h7c1.1,0,2-0.9,2-2V5C23,3.9,22.1,3,21,3z M1,18v3h3C4,19.3,2.7,18,1,18z M1,14v2c2.8,0,5,2.2,5,5h2C8,17.1,4.9,14,1,14z M1,10v2c4.9,0,9,4.1,9,9h2C12,14.9,6.1,10,1,10z"/>
-                                    </Canvas>
-                                </Viewbox>
-                            </Button>
-                            <Button x:Name="AlternativesButton" Style="{StaticResource SubtleButton}" Content="{Binding AlternativesText}"
-                                    ToolTip="Dezelfde zender via een andere stream" Click="Alternatives_Click" Margin="0,0,12,0"
-                                    Visibility="{Binding HasAlternatives, Converter={StaticResource BoolToVis}}"/>
-                            <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding IsMuted}"
-                                          ToolTip="Dempen" Margin="0,0,8,0"/>
-                            <Slider Width="110" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center"/>
-                        </StackPanel>
-
-                        <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Margin="0,0,16,0" TextTrimming="CharacterEllipsis"/>
-                    </DockPanel>
+                        </Grid>
+                    </Border>
                 </StackPanel>
-            </Border>
 
-            <!-- Programma-informatie en gids -->
-            <Border Grid.Row="2" Background="{StaticResource PanelBrush}" Padding="16,8,16,12" Height="210"
-                    Visibility="{Binding ShowSidePanels, Converter={StaticResource BoolToVis}}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="420"/>
-                    </Grid.ColumnDefinitions>
+                <!-- De hoogte volgt de linkerkant: de lijst zelf mag de onderkant niet hoger maken -->
+                <Border Grid.Column="1" Width="452" Padding="16,12,16,12" Background="{StaticResource PanelBrush}" VerticalAlignment="Top"
+                        Height="{Binding ElementName=BottomLeft, Path=ActualHeight}"
+                        Visibility="{Binding ShowSidePanels, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <DockPanel Visibility="{Binding IsReplay, Converter={StaticResource BoolToVis}}" Margin="0,0,0,4">
-                            <Button DockPanel.Dock="Right" Content="Terug naar live" Command="{Binding BackToLiveCommand}"
-                                    Style="{StaticResource AccentButton}" Padding="12,4"/>
-                            <TextBlock Text="Terugkijken" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
-                                       FontSize="12" VerticalAlignment="Center"/>
-                        </DockPanel>
-                        <TextBlock Text="{Binding NowTitle}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding NowTime}" Style="{StaticResource DimText}" Margin="0,2,0,8"/>
-                        <!-- Bij films, afleveringen en terugkijken is de spoelbalk hierboven de voortgang: geen tweede balk -->
-                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Height="4" Margin="0,0,0,8">
-                            <ProgressBar.Style>
-                                <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding ShowTransport}" Value="True">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ProgressBar.Style>
-                        </ProgressBar>
-                        <TextBlock Text="{Binding NowDescription}" TextWrapping="Wrap" MaxHeight="64"
-                                   TextTrimming="CharacterEllipsis" Foreground="{StaticResource DimBrush}"/>
-                        <TextBlock Text="{Binding NextText}" Margin="0,8,0,0"/>
-                    </StackPanel>
+                            <!-- Dagen: bij zenders met terugkijken ook de afgelopen dagen -->
+                            <TextBlock Grid.Row="0" Style="{StaticResource DimText}" FontSize="11" Margin="0,0,0,4"
+                                       Text="Terugkijken is bij deze zender niet beschikbaar (de provider biedt geen archief)."
+                                       Visibility="{Binding ShowNoCatchupHint, Converter={StaticResource BoolToVis}}"/>
+                            <ListBox Grid.Row="0" Margin="0,0,0,4" ItemsSource="{Binding ScheduleDays}"
+                                     SelectedItem="{Binding SelectedScheduleDay, Mode=TwoWay}"
+                                     ItemsPanel="{StaticResource WrapItems}"
+                                     ItemContainerStyle="{StaticResource PillItem}"
+                                     Visibility="{Binding HasScheduleDays, Converter={StaticResource BoolToVis}}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Title}" FontSize="12" Margin="2,0"/>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
 
-                    <Grid Grid.Column="1">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- Dagen: bij zenders met terugkijken ook de afgelopen dagen -->
-                        <TextBlock Grid.Row="0" Style="{StaticResource DimText}" FontSize="11" Margin="0,0,0,4"
-                                   Text="Terugkijken is bij deze zender niet beschikbaar (de provider biedt geen archief)."
-                                   Visibility="{Binding ShowNoCatchupHint, Converter={StaticResource BoolToVis}}"/>
-                        <ListBox Grid.Row="0" Margin="0,0,0,4" ItemsSource="{Binding ScheduleDays}"
-                                 SelectedItem="{Binding SelectedScheduleDay, Mode=TwoWay}"
-                                 ItemsPanel="{StaticResource WrapItems}"
-                                 ItemContainerStyle="{StaticResource PillItem}"
-                                 Visibility="{Binding HasScheduleDays, Converter={StaticResource BoolToVis}}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Title}" FontSize="12" Margin="2,0"/>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-
-                        <ListBox Grid.Row="1" x:Name="ScheduleList" ItemsSource="{Binding Schedule}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel ToolTip="{Binding Description}">
-                                        <Button DockPanel.Dock="Right" Command="{Binding RecordCommand}" Margin="8,0,0,0" Padding="8,0"
-                                                Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}"
-                                                ToolTip="Opnemen (begint iets eerder, loopt iets langer door)">
-                                            <Button.Style>
-                                                <Style TargetType="Button" BasedOn="{StaticResource RecordButton}">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsRecorded}" Value="True">
-                                                            <Setter Property="Foreground" Value="White"/>
-                                                            <Setter Property="Background" Value="#C0392B"/>
-                                                            <Setter Property="BorderBrush" Value="#C0392B"/>
-                                                            <Setter Property="ToolTip" Value="Opname gepland: klik om te annuleren"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Button.Style>
-                                            <TextBlock Text="●"/>
-                                        </Button>
-                                        <Button DockPanel.Dock="Right" Command="{Binding ReplayCommand}"
-                                                ToolTip="Dit programma vanaf het begin terugkijken" Padding="8,2" Margin="8,0,0,0"
-                                                Foreground="{StaticResource AccentBrush}" FontSize="12"
-                                                Visibility="{Binding CanReplay, Converter={StaticResource BoolToVis}}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Viewbox Width="12" Height="12" Margin="0,0,4,0">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Data="{StaticResource PlayIcon}" Fill="{StaticResource AccentBrush}"/>
-                                                    </Canvas>
-                                                </Viewbox>
-                                                <TextBlock Text="Terugkijken"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <TextBlock DockPanel.Dock="Left" Width="92" Text="{Binding TimeText}"
-                                                   Style="{StaticResource DimText}"/>
-                                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsPast}" Value="True">
-                                                            <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding IsNow}" Value="True">
-                                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding IsReplaying}" Value="True">
-                                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
-                </Grid>
-            </Border>
+                            <ListBox Grid.Row="1" x:Name="ScheduleList" ItemsSource="{Binding Schedule}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel ToolTip="{Binding Description}">
+                                            <Button DockPanel.Dock="Right" Command="{Binding RecordCommand}" Margin="8,0,0,0" Padding="8,0"
+                                                    Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="Opnemen (begint iets eerder, loopt iets langer door)">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource RecordButton}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsRecorded}" Value="True">
+                                                                <Setter Property="Foreground" Value="White"/>
+                                                                <Setter Property="Background" Value="#C0392B"/>
+                                                                <Setter Property="BorderBrush" Value="#C0392B"/>
+                                                                <Setter Property="ToolTip" Value="Opname gepland: klik om te annuleren"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                                <TextBlock Text="●"/>
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" Command="{Binding ReplayCommand}"
+                                                    ToolTip="Dit programma vanaf het begin terugkijken" Padding="8,2" Margin="8,0,0,0"
+                                                    Foreground="{StaticResource AccentBrush}" FontSize="12"
+                                                    Visibility="{Binding CanReplay, Converter={StaticResource BoolToVis}}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Viewbox Width="12" Height="12" Margin="0,0,4,0">
+                                                        <Canvas Width="24" Height="24">
+                                                            <Path Data="{StaticResource PlayIcon}" Fill="{StaticResource AccentBrush}"/>
+                                                        </Canvas>
+                                                    </Viewbox>
+                                                    <TextBlock Text="Terugkijken"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <TextBlock DockPanel.Dock="Left" Width="92" Text="{Binding TimeText}"
+                                                       Style="{StaticResource DimText}"/>
+                                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPast}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsNow}" Value="True">
+                                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsReplaying}" Value="True">
+                                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                </Border>
+            </Grid>
         </Grid>
 
         <!-- Bladerscherm van Films en Series (alleen zolang er niets speelt): posters op naam; de groepen staan links -->

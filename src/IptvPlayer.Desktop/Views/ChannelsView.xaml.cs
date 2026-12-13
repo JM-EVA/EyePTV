@@ -33,7 +33,11 @@ public partial class ChannelsView : UserControl
     {
         // De bediening boven het beeld bestaat alleen in het zwevende venster (anders zou ze klikken op het beeld opvangen).
         if (e.PropertyName == nameof(ChannelsViewModel.IsMini) && Vm is { } mini && Window.GetWindow(this) is { DataContext: MainViewModel main } window)
+        {
+            // Eerst verbergen: VideoView houdt de oude inhoud vast als je er null in zet, en dan bleef de balk over het beeld staan.
+            if (VideoView.Content is UIElement old) old.Visibility = Visibility.Collapsed;
             VideoView.Content = mini.IsMini ? MiniOverlay.Create(mini, window, () => main.IsMini = false) : null;
+        }
         if (e.PropertyName != nameof(ChannelsViewModel.Schedule) || Vm is not { } vm) return;
         var target = vm.Schedule.FirstOrDefault(p => p.IsNow) ?? vm.Schedule.FirstOrDefault();
         if (target is null) return;
