@@ -35,6 +35,16 @@ public sealed class LibVlcThumbnailService : IThumbnailService
 
     private static string Hash(string key) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..24].ToLowerInvariant();
 
+    public string? Cached(string key)
+    {
+        try
+        {
+            // De naam eindigt op het tijdstip, dus de laatste is de nieuwste.
+            return Directory.Exists(_folder) ? Directory.EnumerateFiles(_folder, Hash(key) + "-*.jpg").Max(StringComparer.Ordinal) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
     public async Task<string?> CaptureAsync(string key, string url, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -68,13 +78,14 @@ public sealed class LibVlcThumbnailService : IThumbnailService
         return path;
     }
 
-    /// <summary>Beelden uit een eerdere sessie worden nooit hergebruikt: bij het starten gaat de map leeg.</summary>
+    /// <summary>Beelden blijven bewaard voor de volgende start; alleen wat een week niet is ververst (verwijderde zenders) gaat weg.</summary>
     private void Cleanup()
     {
         try
         {
             if (!Directory.Exists(_folder)) return;
-            foreach (var f in new DirectoryInfo(_folder).EnumerateFiles("*.jpg")) f.Delete();
+            foreach (var f in new DirectoryInfo(_folder).EnumerateFiles("*.jpg"))
+                if (f.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-7)) f.Delete();
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

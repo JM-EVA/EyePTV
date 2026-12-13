@@ -90,6 +90,9 @@ public interface IThumbnailService
 {
     /// <summary>Opent de stream even, bewaart één beeld en geeft het pad terug (null als het niet lukte).</summary>
     Task<string?> CaptureAsync(string key, string url, CancellationToken ct);
+
+    /// <summary>Het laatst bewaarde beeld van deze zender (ook uit een eerdere sessie), of null.</summary>
+    string? Cached(string key) => null;
 }
 
 /// <summary>De videospeler (in de app: LibVLC). Als interface zodat de logica zonder speler getest kan worden.</summary>

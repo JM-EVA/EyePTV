@@ -30,6 +30,9 @@ public static class HomeTests
     {
         public List<string> Captured { get; } = new();
         public TaskCompletionSource<string?>? Gate { get; set; }
+        public string? Stored { get; set; }
+
+        public string? Cached(string key) => Stored;
 
         public Task<string?> CaptureAsync(string key, string url, CancellationToken ct)
         {
@@ -126,7 +129,7 @@ public static class HomeTests
             Assert.Equal(1, env.Home.LiveItems.Count);
         });
 
-        yield return T("kanaalkaart: bij elk bezoek aan het beginscherm een nieuw beeld, nooit een oud", () =>
+        yield return T("kanaalkaart: bij elk bezoek aan het beginscherm een nieuw beeld, en tot dan het bewaarde", () =>
         {
             var thumbs = new FakeThumbs();
             using var env = Create(thumbs: thumbs);
@@ -139,6 +142,18 @@ public static class HomeTests
             var card = env.Home.LiveItems.Single();
             Assert.False(card.HasPreview, "geen beeld uit het geheugen");
             Assert.Equal(2, thumbs.Captured.Count, "er is opnieuw een screenshot gemaakt");
+            thumbs.Gate.SetResult("vers.jpg");
+            Assert.Equal("vers.jpg", card.PreviewPath);
+        });
+
+        yield return T("kanaalkaart: het bewaarde beeld staat er meteen en wordt daarna vervangen", () =>
+        {
+            var thumbs = new FakeThumbs { Stored = "bewaard.jpg", Gate = new TaskCompletionSource<string?>() };
+            using var env = Create(thumbs: thumbs);
+            env.Home.Refresh();
+            var card = env.Home.LiveItems.Single();
+            Assert.Equal("bewaard.jpg", card.PreviewPath);
+            Assert.Equal(1, thumbs.Captured.Count, "wel direct verversen");
             thumbs.Gate.SetResult("vers.jpg");
             Assert.Equal("vers.jpg", card.PreviewPath);
         });

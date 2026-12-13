@@ -278,6 +278,9 @@ public sealed class HomeViewModel : ObservableObject
             return new HomeCard(p.DisplayName, cur?.Title ?? "Geen programma-informatie", p.LogoUrl, "LIVE",
                 new RelayCommand(() => { _showPlayer(); _channels.WatchLive(p); }), progress, landscape: true) { LiveUrl = p.Url };
         }).ToList();
+        // Meteen het laatst bewaarde beeld tonen; het verversen hieronder vervangt het daarna.
+        if (_thumbnails is not null && (_settings?.Current.ChannelPreviews ?? true))
+            for (var i = 0; i < cards.Count; i++) cards[i].PreviewPath = _thumbnails.Cached(PreviewKey(channels[i]));
         _allLiveChannels = channels;
         _allLiveCards = cards;
         _shotAt.Clear();
@@ -324,7 +327,7 @@ public sealed class HomeViewModel : ObservableObject
 
     private static string PreviewKey(PersonalChannel p) => p.SourceId + "|" + p.Id;
 
-    // Wanneer een kaart (in deze sessie) zijn beeld kreeg. Beelden uit eerdere bezoeken worden nooit getoond.
+    // Wanneer een kaart (in deze sessie) een vers beeld kreeg. Een bewaard beeld telt niet mee en wordt dus meteen ververst.
     private readonly Dictionary<HomeCard, DateTime> _shotAt = new();
     private Task _previewTask = Task.CompletedTask;
 
@@ -332,8 +335,8 @@ public sealed class HomeViewModel : ObservableObject
     public Task PreviewsReady => _previewTask;
 
     /// <summary>
-    /// Maakt van elke kanaalkaart een nieuw beeld, één voor één (een paar tegelijk). Bij elk bezoek aan het beginscherm
-    /// beginnen de kaarten leeg, er wordt dus nooit een oud beeld getoond. Daarna elke vijf minuten verversen.
+    /// Maakt van elke kanaalkaart een nieuw beeld, één voor één (een paar tegelijk). Tot dat binnen is staat het
+    /// bewaarde beeld van de vorige keer op de kaart.
     /// Er wordt niets geopend zolang er iets speelt of wordt opgenomen (een provider laat vaak maar een paar verbindingen toe).
     /// </summary>
     private void StartPreviews(IReadOnlyList<PersonalChannel> channels, IReadOnlyList<HomeCard> cards)

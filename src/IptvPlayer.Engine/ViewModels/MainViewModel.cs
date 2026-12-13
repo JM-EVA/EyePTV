@@ -348,7 +348,8 @@ public sealed class MainViewModel : ObservableObject, INavigator
             UpdateBanner();
 
             // Even wachten tot de beelden van de kanalen binnen zijn, zodat het beginscherm er meteen compleet uitziet.
-            if (Current == Home) await Task.WhenAny(Home.PreviewsReady, Task.Delay(StartScreenMax));
+            // Staan er al bewaarde beelden, dan is er niets om op te wachten.
+            if (Current == Home && !Home.LiveItems.Any(c => c.HasPreview)) await Task.WhenAny(Home.PreviewsReady, Task.Delay(StartScreenMax));
         }
         finally
         {
