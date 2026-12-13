@@ -36,6 +36,7 @@ public partial class GuideView : UserControl
     {
         HScroll.Value = Math.Clamp(value, 0, HScroll.Maximum);
         Shift.X = -HScroll.Value;
+        (DataContext as GuideViewModel)?.ScrollTo(HScroll.Value);
     }
 
     private void ScrollToNow()

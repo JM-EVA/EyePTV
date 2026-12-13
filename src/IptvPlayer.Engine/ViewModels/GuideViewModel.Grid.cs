@@ -8,7 +8,7 @@ public sealed class GuideBlock : ObservableObject
     private bool _isSelected;
     private bool _isReminded;
 
-    internal GuideBlock(GridBlock block, bool isNow, bool isPast, bool isReminded, double pixelsPerMinute, Action<GuideBlock> select, Action<GuideBlock> watch, DateTime nowUtc)
+    internal GuideBlock(GridBlock block, bool isNow, bool isPast, bool isReminded, double pixelsPerMinute, Action<GuideBlock> select, Action<GuideBlock> watch)
     {
         Block = block;
         IsNow = isNow;
@@ -18,13 +18,16 @@ public sealed class GuideBlock : ObservableObject
         Width = Math.Max(2, block.Minutes * pixelsPerMinute - 2); // 2 px ruimte tussen blokken
         SelectCommand = new RelayCommand(() => select(this));
         WatchCommand = new RelayCommand(() => watch(this));
-        var total = (block.Programme.StopUtc - block.Programme.StartUtc).TotalMinutes;
-        if (isNow && total > 0) ProgressX = Width * Math.Clamp((nowUtc - block.Programme.StartUtc).TotalMinutes / total, 0, 1);
     }
 
-    /// <summary>Hoe ver het programma dat nu loopt is (rode balk onderin), in pixels; anders 0.</summary>
-    public double ProgressX { get; }
-    public string? Description => Programme.Description;
+    /// <summary>Een heel kort programma blijft een leeg blokje (de titel staat in de tooltip), in plaats van "..".</summary>
+    public bool ShowText => Width >= 70;
+
+    /// <summary>Hoeveel de titel naar rechts schuift als het blok links buiten beeld begint, zodat je hem toch leest.</summary>
+    public double TextShift { get => _textShift; private set => Set(ref _textShift, value); }
+    private double _textShift;
+
+    internal void Stick(double offset) => TextShift = Math.Clamp(offset - X, 0, Math.Max(0, Width - 160));
 
     public GridBlock Block { get; }
     public Programme Programme => Block.Programme;
@@ -91,8 +94,8 @@ public sealed partial class GuideViewModel
 {
     public const string AllGroups = "Alle groepen";
 
-    /// <summary>Breedte van één minuut in het rooster: 5 px = 300 px per uur.</summary>
-    public const double PixelsPerMinute = 5;
+    /// <summary>Breedte van één minuut in het rooster: een uur is 480 px, zo staan er zo'n drie uur in beeld.</summary>
+    public const double PixelsPerMinute = 8;
 
     private IReadOnlyList<string> _groups = new[] { AllGroups };
     private string _selectedGroup = AllGroups;
@@ -150,6 +153,17 @@ public sealed partial class GuideViewModel
         NowText = _utcNow().ToLocalTime().ToString("HH:mm");
     }
 
+    private double _scrollOffset;
+
+    /// <summary>Het scherm meldt hoe ver het rooster is opgeschoven.</summary>
+    public void ScrollTo(double offset)
+    {
+        _scrollOffset = offset;
+        foreach (var row in _gridRows)
+            if (row.BuiltBlocks is { } blocks)
+                foreach (var block in blocks) block.Stick(offset);
+    }
+
     /// <summary>De plek (px) van een tijdstip in het rooster.</summary>
     public double XFor(DateTime utc) => (utc - _gridStart).TotalMinutes * PixelsPerMinute;
 
@@ -182,10 +196,12 @@ public sealed partial class GuideViewModel
     {
         var now = _utcNow();
         var ch = row.Channel.Model;
-        return GuideGrid.Blocks(ch, _epg.Data, _gridStart, _gridEnd)
+        var blocks = GuideGrid.Blocks(ch, _epg.Data, _gridStart, _gridEnd)
             .Select(b => new GuideBlock(b, b.Programme.StartUtc <= now && b.Programme.StopUtc > now, b.Programme.StopUtc <= now,
-                _reminders?.Has(ch.Id, b.Programme.StartUtc) == true, PixelsPerMinute, block => SelectBlock(row, block), _ => WatchFor(row.Channel.Model), now))
+                _reminders?.Has(ch.Id, b.Programme.StartUtc) == true, PixelsPerMinute, block => SelectBlock(row, block), _ => WatchFor(row.Channel.Model)))
             .ToList();
+        foreach (var block in blocks) block.Stick(_scrollOffset);
+        return blocks;
     }
 
     // ---- Details van een gekozen programma ----

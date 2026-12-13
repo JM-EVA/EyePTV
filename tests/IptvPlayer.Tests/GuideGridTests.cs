@@ -213,6 +213,11 @@ public static class GuideGridTests
             env.Guide.Refresh();
             Assert.Equal(2, env.Guide.GridRows.Count, "geen films");
             Assert.True(env.Guide.GridWidth > 0 && env.Guide.NowX > 0 && env.Guide.HourMarks.Count >= 3);
+            var block = env.Guide.GridRows.SelectMany(r => r.Blocks).First(b => b.Width > 200);
+            env.Guide.ScrollTo(block.X + 20);
+            Assert.Equal(20d, block.TextShift);
+            env.Guide.ScrollTo(0);
+            Assert.Equal(0d, block.TextShift);
 
             env.Guide.SelectedGroup = "Commercieel";
             Assert.Equal("RTL 4", env.Guide.GridRows.Single().Channel.Name);
