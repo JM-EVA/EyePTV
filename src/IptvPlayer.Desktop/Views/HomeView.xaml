@@ -289,7 +289,7 @@
 
                 <Grid Grid.Column="0" Margin="8">
                     <Border x:Name="HeroMask" CornerRadius="16" Background="Black"/>
-                    <Grid>
+                    <Grid ClipToBounds="True">
                         <Grid.OpacityMask>
                             <VisualBrush Visual="{Binding ElementName=HeroMask}"/>
                         </Grid.OpacityMask>
