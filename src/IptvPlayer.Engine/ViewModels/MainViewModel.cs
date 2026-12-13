@@ -41,7 +41,8 @@ public sealed class MainViewModel : ObservableObject, INavigator
         Home = new HomeViewModel(library, watch, epg, Recordings, Channels, ShowChannels, ShowKind, ShowGuide, settings: settingsStore,
             thumbnails: thumbnails);
         Beheer = new BeheerViewModel(Sources, Settings);
-        _current = Channels;
+        // Meteen de juiste eerste pagina: het venster tekent al vóór StartupAsync klaar is, en mag dan geen andere pagina laten zien.
+        _current = library.Personal.Count > 0 ? Home : Beheer;
 
         Channels.PropertyChanged += (_, e) =>
         {

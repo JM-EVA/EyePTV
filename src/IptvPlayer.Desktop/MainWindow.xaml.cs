@@ -65,8 +65,10 @@ public partial class MainWindow : Window
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         // Het inlaadscherm draait een oneindige animatie; ook verborgen blijft die de render-lus bezighouden. Dus helemaal weghalen.
-        if (e.PropertyName == nameof(MainViewModel.IsStarting) && !_vm.IsStarting && SplashScreen.Parent is System.Windows.Controls.Panel splashParent)
-            splashParent.Children.Remove(SplashScreen);
+        // Pas als de eerste pagina is opgebouwd en getekend (ContextIdle), anders zie je die half leeg verschijnen.
+        if (e.PropertyName == nameof(MainViewModel.IsStarting) && !_vm.IsStarting)
+            Dispatcher.BeginInvoke(() => (SplashScreen.Parent as System.Windows.Controls.Panel)?.Children.Remove(SplashScreen),
+                System.Windows.Threading.DispatcherPriority.ContextIdle);
         if (e.PropertyName == nameof(MainViewModel.IsFullscreen))
             ApplyFullscreen(_vm.IsFullscreen);
         if (e.PropertyName == nameof(MainViewModel.IsMini))
