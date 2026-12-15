@@ -32,7 +32,7 @@ public sealed class AppStore
 
     /// <summary>Bestanden waar inloggegevens in kunnen staan (ook als onderdeel van stream-links).</summary>
     private static bool IsSensitive(string file) =>
-        file is "sources.json" or "settings.json" or "personal.json" or "recordings.json" or "downloads.json" || file.StartsWith("catalog-", StringComparison.Ordinal) || file.StartsWith("liveindex-", StringComparison.Ordinal);
+        file is "sources.json" or "settings.json" or "personal.json" or "recordings.json" or "downloads.json" or "watch.json" or "reminders.json" || file.StartsWith("catalog-", StringComparison.Ordinal) || file.StartsWith("liveindex-", StringComparison.Ordinal);
 
     public T Load<T>(string file, Func<T> fallback)
     {
@@ -66,17 +66,19 @@ public sealed class AppStore
         var encrypted = FileCipher.IsEncrypted(raw);
         if (encrypted && _cipher is null) throw new CryptographicException("Versleuteld bestand zonder sleutel.");
 
-        var json = encrypted ? _cipher!.Decrypt(raw) : raw;
+        var json = encrypted ? _cipher!.Decrypt(raw, Stamp(file)) : raw;
         var value = JsonSerializer.Deserialize<T>(json, Pretty);
         if (value is null) return fallback();
 
-        // Oud, leesbaar bestand: meteen versleuteld terugschrijven.
-        if (!encrypted && _cipher is not null)
+        // Oud, leesbaar of nog niet aan de bestandsnaam gebonden bestand: meteen in het huidige formaat terugschrijven.
+        if (_cipher is not null && (!encrypted || FileCipher.IsLegacy(raw)))
         {
             try { Save(file, value, indented: !file.StartsWith("catalog-", StringComparison.Ordinal)); } catch (IOException) { }
         }
         return value;
     }
+
+    private static byte[] Stamp(string file) => System.Text.Encoding.UTF8.GetBytes(file);
 
     public void Save<T>(string file, T value, bool indented = true)
     {
@@ -86,7 +88,7 @@ public sealed class AppStore
         if (_cipher is not null && IsSensitive(file))
         {
             var plain = JsonSerializer.SerializeToUtf8Bytes(value, indented ? Pretty : Compact);
-            File.WriteAllBytes(tmp, _cipher.Encrypt(plain));
+            File.WriteAllBytes(tmp, _cipher.Encrypt(plain, Stamp(file)));
         }
         else
         {

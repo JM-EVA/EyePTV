@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using IptvPlayer.Engine;
 
@@ -104,6 +105,56 @@ public static class HardeningTests
             Assert.Equal("COM10", DownloadManager.Clean("COM10"));
             Assert.Equal(".._.._x", DownloadManager.Clean("../..\\x").Replace("_", "_"));
             Assert.Equal("download", DownloadManager.Clean("..."));
+        });
+
+        // ---------- Opslag: bestanden aan hun naam gebonden ----------
+
+        yield return T("opslag: een versleuteld bestand onder een andere naam wordt geweigerd (verwisselen helpt een aanvaller niet)", () =>
+        {
+            using var tmp = new TempStore();
+            var cipher = new FileCipher(RandomNumberGenerator.GetBytes(32));
+            var store = new AppStore(tmp.Store.Root, cipher);
+            store.Save("downloads.json", new List<string> { "geheime-download" });
+            store.Save("recordings.json", new List<string>());
+            // Aanvaller met schrijfrechten zet het ene bestand op de plek van het andere.
+            File.Copy(store.PathOf("downloads.json"), store.PathOf("recordings.json"), overwrite: true);
+
+            var read = new AppStore(tmp.Store.Root, cipher).Load<List<string>>("recordings.json", () => new List<string> { "leeg" });
+            Assert.Sequence(new[] { "leeg" }, read, "verwisseld bestand is niet gebruikt");
+            Assert.True(Directory.GetFiles(tmp.Store.Root, "recordings.json.unreadable-*").Length == 1, "apart gezet in plaats van overschreven");
+        });
+
+        yield return T("opslag: een oud (versie 1) versleuteld bestand wordt gelezen en meteen aan zijn naam gebonden", () =>
+        {
+            using var tmp = new TempStore();
+            var key = RandomNumberGenerator.GetBytes(32);
+            var cipher = new FileCipher(key);
+
+            // Bouw een versie-1-bestand zoals de vorige app dat schreef: zelfde indeling, andere magic, geen stempel.
+            var v2 = cipher.Encrypt(Encoding.UTF8.GetBytes("[\"oud\"]")); // zonder stempel
+            var v1 = (byte[])v2.Clone();
+            v1[6] = (byte)'1';
+            Assert.True(FileCipher.IsLegacy(v1));
+            File.WriteAllBytes(Path.Combine(tmp.Store.Root, "settings.json"), v1);
+
+            var store = new AppStore(tmp.Store.Root, cipher);
+            Assert.Sequence(new[] { "oud" }, store.Load<List<string>>("settings.json", () => new List<string>()));
+            var raw = File.ReadAllBytes(store.PathOf("settings.json"));
+            Assert.False(FileCipher.IsLegacy(raw), "omgezet naar het nieuwe formaat");
+            Assert.True(FileCipher.IsEncrypted(raw));
+            Assert.Sequence(new[] { "oud" }, new AppStore(tmp.Store.Root, cipher).Load<List<string>>("settings.json", () => new List<string>()));
+        });
+
+        yield return T("opslag: kijkgeschiedenis en herinneringen staan nu versleuteld; een oud leesbaar bestand wordt omgezet", () =>
+        {
+            using var tmp = new TempStore();
+            var cipher = new FileCipher(RandomNumberGenerator.GetBytes(32));
+            File.WriteAllText(Path.Combine(tmp.Store.Root, "watch.json"), "[\"LEESBARE-GESCHIEDENIS\"]");
+            var store = new AppStore(tmp.Store.Root, cipher);
+            Assert.Sequence(new[] { "LEESBARE-GESCHIEDENIS" }, store.Load<List<string>>("watch.json", () => new List<string>()));
+            Assert.False(Encoding.UTF8.GetString(File.ReadAllBytes(store.PathOf("watch.json"))).Contains("LEESBARE"), "watch.json is niet meer leesbaar");
+            store.Save("reminders.json", new List<string> { "PROGRAMMA-X" });
+            Assert.False(Encoding.UTF8.GetString(File.ReadAllBytes(store.PathOf("reminders.json"))).Contains("PROGRAMMA"), "reminders.json is niet leesbaar");
         });
 
         // ---------- XMLTV: aanvallen via de EPG ----------
