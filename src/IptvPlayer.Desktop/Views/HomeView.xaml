@@ -96,7 +96,7 @@
 
         <!-- Staande poster (films en series): titel over het beeld, zoals op een filmhoes -->
         <DataTemplate x:Key="PosterCard">
-            <Button Style="{StaticResource CardButton}" Command="{Binding OpenCommand}" Margin="0,0,2,0" ToolTip="{Binding Title}"
+            <Button Style="{StaticResource CardButton}" Command="{Binding OpenCommand}" Margin="0,0,2,0" ToolTip="{Binding Title}" AutomationProperties.Name="{Binding Title}"
                     ContextMenu="{StaticResource CardMenu}" ContextMenuService.IsEnabled="{Binding HasMenu}">
                 <Grid Width="170" Height="255">
                     <!-- Het masker moet dekkend zijn: zijn doorzichtigheid bepaalt hoe zichtbaar de inhoud is -->

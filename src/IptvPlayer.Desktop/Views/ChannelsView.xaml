@@ -26,7 +26,7 @@
 
         <!-- Poster van een film of serie op het bladerscherm: titel over het beeld, glasrand, zachte zoom bij aanwijzen -->
         <DataTemplate x:Key="TitlePoster">
-            <Button Command="{Binding PlayCommand}" Margin="8" Cursor="Hand" ToolTip="{Binding Name}" FocusVisualStyle="{x:Null}">
+            <Button Command="{Binding PlayCommand}" Margin="8" Cursor="Hand" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}" FocusVisualStyle="{x:Null}">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Grid x:Name="Root" Width="170" Height="255" RenderTransformOrigin="0.5,0.5">
@@ -116,7 +116,7 @@
                              ToolTip="Zoek in je lijst"/>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
                         <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding FavoritesOnly}"
-                                      ToolTip="Alleen favorieten tonen"/>
+                                      ToolTip="Alleen favorieten tonen" AutomationProperties.Name="Alleen favorieten tonen"/>
                         <TextBlock Text="Alleen favorieten" VerticalAlignment="Center" Margin="4,0,0,0"
                                    Style="{StaticResource DimText}"/>
                     </StackPanel>
@@ -198,8 +198,8 @@
                                             <Path Style="{StaticResource GlyphPath}" Data="{StaticResource IconDownload}"/>
                                         </Button>
                                         <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding IsFavorite}"
-                                                      ToolTip="Favoriet" Margin="8,0,0,0"/>
-                                        <Button Style="{StaticResource PlayButton}" Command="{Binding PlayCommand}"
+                                                      ToolTip="Favoriet" AutomationProperties.Name="Favoriet" Margin="8,0,0,0"/>
+                                        <Button Style="{StaticResource PlayButton}" Command="{Binding PlayCommand}" AutomationProperties.Name="Afspelen"
                                                 Margin="2,0,0,0"/>
                                     </StackPanel>
 
@@ -257,7 +257,7 @@
                         <Button DockPanel.Dock="Left" Content="← Terug" Command="{Binding CloseSeriesCommand}"
                                 Padding="12,4" Margin="0,0,12,0"/>
                         <Button DockPanel.Dock="Right" Command="{Binding DownloadSeasonCommand}"
-                                ToolTip="Alle afleveringen van dit seizoen downloaden" Padding="12,4" Margin="12,0,0,0"
+                                ToolTip="Alle afleveringen van dit seizoen downloaden" AutomationProperties.Name="Seizoen downloaden" Padding="12,4" Margin="12,0,0,0"
                                 Visibility="{Binding CanDownloadSeason, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal">
                                 <Path Style="{StaticResource GlyphPath}" Data="{StaticResource IconDownload}"/>
@@ -489,7 +489,7 @@
                                     <StackPanel Orientation="Horizontal" Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0">
                                     <Button Style="{StaticResource RecordButton}" Padding="16,4" Click="RecordMenuButton_Click"
                                             Visibility="{Binding ShowRecordButton, Converter={StaticResource BoolToVis}}"
-                                            ToolTip="Opnemen: dit programma, een bepaalde tijd of tot je zelf stopt">
+                                            ToolTip="Opnemen: dit programma, een bepaalde tijd of tot je zelf stopt" AutomationProperties.Name="Opnemen">
                                         <TextBlock><Run Text="● Opnemen"/><Run Text="  ▾"/></TextBlock>
                                     </Button>
                                     <StackPanel Orientation="Horizontal"
@@ -503,7 +503,7 @@
                                                Visibility="{Binding HasPlannedRecording, Converter={StaticResource BoolToVis}}"/>
                                     </StackPanel>
                                     <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleTheaterCommand}" Margin="0,0,4,0"
-                                            ToolTip="Theatermodus (T): groot beeld, menu links blijft zichtbaar">
+                                            ToolTip="Theatermodus (T): groot beeld, menu links blijft zichtbaar" AutomationProperties.Name="Theatermodus">
                                         <Viewbox Width="16" Height="16">
                                             <Canvas Width="24" Height="24">
                                                 <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"
@@ -512,7 +512,7 @@
                                         </Viewbox>
                                     </Button>
                                     <Button x:Name="PipButton" Style="{StaticResource SubtleButton}" Click="Pip_Click" Margin="0,0,4,0"
-                                            ToolTip="Zwevend venster (beeld-in-beeld): blijft bovenop andere programma's, in grootte aan te passen">
+                                            ToolTip="Zwevend venster (beeld-in-beeld): blijft bovenop andere programma's, in grootte aan te passen" AutomationProperties.Name="Zwevend venster">
                                         <Viewbox Width="16" Height="16">
                                             <Canvas Width="24" Height="24">
                                                 <Path Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -520,7 +520,7 @@
                                             </Canvas>
                                         </Viewbox>
                                     </Button>
-                                    <Button x:Name="CastButton" ToolTip="{Binding CastTooltip}" Click="Cast_Click" Margin="0,0,4,0"
+                                    <Button x:Name="CastButton" ToolTip="{Binding CastTooltip}" AutomationProperties.Name="Casten" Click="Cast_Click" Margin="0,0,4,0"
                                             Visibility="{Binding ShowCastButton, Converter={StaticResource BoolToVis}}">
                                         <Button.Style>
                                             <Style TargetType="Button" BasedOn="{StaticResource SubtleButton}">
@@ -542,8 +542,8 @@
                                             ToolTip="Dezelfde zender via een andere stream" Click="Alternatives_Click" Margin="0,0,12,0"
                                             Visibility="{Binding HasAlternatives, Converter={StaticResource BoolToVis}}"/>
                                     <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding IsMuted}"
-                                                  ToolTip="Dempen" Margin="0,0,8,0"/>
-                                    <Slider Width="110" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center"/>
+                                                  ToolTip="Dempen" AutomationProperties.Name="Dempen" Margin="0,0,8,0"/>
+                                    <Slider Width="110" Minimum="0" Maximum="100" Value="{Binding Volume}" AutomationProperties.Name="Volume" VerticalAlignment="Center"/>
                                 </StackPanel>
 
                                 <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -617,7 +617,7 @@
                                         <DockPanel ToolTip="{Binding Description}">
                                             <Button DockPanel.Dock="Right" Command="{Binding RecordCommand}" Margin="8,0,0,0" Padding="8,0"
                                                     Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}"
-                                                    ToolTip="Opnemen (begint iets eerder, loopt iets langer door)">
+                                                    ToolTip="Opnemen (begint iets eerder, loopt iets langer door)" AutomationProperties.Name="Opnemen">
                                                 <Button.Style>
                                                     <Style TargetType="Button" BasedOn="{StaticResource RecordButton}">
                                                         <Style.Triggers>
@@ -633,7 +633,7 @@
                                                 <TextBlock Text="●"/>
                                             </Button>
                                             <Button DockPanel.Dock="Right" Command="{Binding ReplayCommand}"
-                                                    ToolTip="Dit programma vanaf het begin terugkijken" Padding="8,2" Margin="8,0,0,0"
+                                                    ToolTip="Dit programma vanaf het begin terugkijken" AutomationProperties.Name="Vanaf begin terugkijken" Padding="8,2" Margin="8,0,0,0"
                                                     Foreground="{StaticResource AccentBrush}" FontSize="12"
                                                     Visibility="{Binding CanReplay, Converter={StaticResource BoolToVis}}">
                                                 <StackPanel Orientation="Horizontal">

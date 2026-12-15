@@ -61,8 +61,28 @@ public partial class GuideView : UserControl
 
     private void Block_Click(object sender, RoutedEventArgs e) => ShowCard((Button)sender);
 
+    private Button? _opener;
+
+    // Toetsenbord: Enter/spatie opent het kaartje en zet de focus erin; Esc sluit en geeft de focus terug.
+    private void Block_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Space)) return;
+        e.Handled = true;
+        ShowCard((Button)sender);
+        Card.Child.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+    }
+
+    private void Card_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        e.Handled = true;
+        CloseCard();
+        _opener?.Focus();
+    }
+
     private void ShowCard(Button block)
     {
+        _opener = block;
         if (block.DataContext is not GuideBlock guideBlock) return;
         _cardTimer.Stop();
         guideBlock.SelectCommand.Execute(null);

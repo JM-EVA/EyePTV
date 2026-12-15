@@ -122,7 +122,7 @@
             <TextBlock DockPanel.Dock="Left" Text="TV Gids" FontFamily="Bahnschrift SemiCondensed, Segoe UI" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,24,0"/>
             <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding ShowReminders}" Content="Mijn herinneringen" Style="{StaticResource DarkToggle}" Padding="16,8" Margin="12,0,0,0"/>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
-                <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding FavoritesOnly}" ToolTip="Alleen favorieten tonen"/>
+                <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding FavoritesOnly}" ToolTip="Alleen favorieten tonen" AutomationProperties.Name="Alleen favorieten tonen"/>
                 <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup, Mode=TwoWay}" MinWidth="170" Margin="8,0,0,0"
                           AutomationProperties.Name="Groep"/>
             </StackPanel>
@@ -219,7 +219,7 @@
                                     </ItemsControl.ItemContainerStyle>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Button Style="{StaticResource BlockButton}" Command="{Binding SelectCommand}" Width="{Binding Width}" Height="52" Click="Block_Click"
+                                            <Button Style="{StaticResource BlockButton}" Command="{Binding SelectCommand}" Width="{Binding Width}" Height="52" Click="Block_Click" PreviewKeyDown="Block_KeyDown" AutomationProperties.Name="{Binding Title}"
                                                     MouseEnter="Block_MouseEnter" MouseLeave="Block_MouseLeave">
                                                 <Button.InputBindings>
                                                     <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding WatchCommand}"/>
@@ -265,7 +265,7 @@
             <!-- Kaartje bij een aangewezen programma; blijft open zolang de muis op het blok of het kaartje staat -->
             <Popup x:Name="Card" Placement="Bottom" AllowsTransparency="True" StaysOpen="True">
                 <Border Width="400" Background="{StaticResource PopupBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12"
-                        TextElement.Foreground="{StaticResource TextBrush}" MouseEnter="Card_MouseEnter" MouseLeave="Block_MouseLeave">
+                        TextElement.Foreground="{StaticResource TextBrush}" MouseEnter="Card_MouseEnter" MouseLeave="Block_MouseLeave" KeyDown="Card_KeyDown">
                     <StackPanel>
                         <TextBlock Text="{Binding Selected.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding SelectedTitle}" Style="{StaticResource DimText}" Margin="0,4,0,8"/>
