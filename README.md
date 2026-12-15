@@ -77,6 +77,8 @@ dotnet run --project tests/IptvPlayer.Tests        # tests (geen extra packages 
 dotnet run --project src/IptvPlayer.Desktop        # app starten
 dotnet publish src/IptvPlayer.Desktop -c Release -r win-x64 --self-contained false -o publish   # losse uitvoerbare versie
 ```
+Zonder .NET op de doelpc: `tools\publish.ps1 -SelfContained` maakt `dist\EyePTV-win-x64.zip` (ongeveer 200 MB; uitpakken en `EyePTV.exe` starten). `tools\smoke.ps1` is een rooktest van de draaiende app (opent elk scherm, meet geheugen).
+
 Het afspelen gebeurt met LibVLC (de motor van VLC); die komt mee via het NuGet-pakket `VideoLAN.LibVLC.Windows`.
 
 ## Opbouw
