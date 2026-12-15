@@ -9,6 +9,14 @@ public static class VersionTests
 
     public static IEnumerable<(string, Func<Task>)> All()
     {
+        yield return T("log: inlog uit links en meldingen gehaald", () =>
+        {
+            Assert.Equal("fout bij http://***@host/x", LogText.Redact("fout bij http://u:p@host/x"));
+            Assert.Equal("http://h/get.php?username=***&password=***&type=m3u", LogText.Redact("http://h/get.php?username=bob&password=geheim&type=m3u"));
+            Assert.Equal("http://h:80/live/***/1.ts", LogText.Redact("http://h:80/live/bob/geheim/1.ts"));
+            Assert.Equal("gewone tekst", LogText.Redact("gewone tekst"));
+        });
+
         yield return T("landcode weg, gewone titels blijven heel", () =>
         {
             Assert.Equal("BACKROOMS (2026)", Titles.Clean("NL - BACKROOMS (2026)"));

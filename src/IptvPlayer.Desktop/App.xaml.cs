@@ -10,15 +10,30 @@ public partial class App : Application
 {
     public LibVlcPlayerService? Player { get; private set; }
 
+    private static Mutex? _single;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Twee exemplaren zouden in dezelfde bestanden schrijven en opnames dubbel starten.
+        _single = new Mutex(true, @"Local\EyePTV-single-instance", out var first);
+        if (!first)
+        {
+            MessageBox.Show("EyePTV draait al.", "EyePTV", MessageBoxButton.OK, MessageBoxImage.Information);
+            Shutdown(0);
+            return;
+        }
+
+        // Fouten in achtergrondtaken en andere threads: loggen, zodat ze niet spoorloos verdwijnen.
+        AppDomain.CurrentDomain.UnhandledException += (_, a) => { if (a.ExceptionObject is Exception x) LogError(x); };
+        TaskScheduler.UnobservedTaskException += (_, a) => { LogError(a.Exception); a.SetObserved(); };
 
         // Een onverwachte fout mag de app niet stilletjes laten verdwijnen.
         DispatcherUnhandledException += (_, args) =>
         {
             LogError(args.Exception);
-            MessageBox.Show(args.Exception.Message, "EyePTV: onverwachte fout", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(LogText.Redact(args.Exception.Message), "EyePTV: onverwachte fout", MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
         };
 
@@ -59,7 +74,7 @@ public partial class App : Application
         {
             var path = Path.Combine(AppStore.DefaultRoot, "error.log");
             if (File.Exists(path) && new FileInfo(path).Length > 512 * 1024) File.Delete(path);
-            File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {ex}{Environment.NewLine}{Environment.NewLine}");
+            File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {LogText.Redact(ex.ToString())}{Environment.NewLine}{Environment.NewLine}");
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
@@ -71,13 +86,14 @@ public partial class App : Application
         catch (Exception ex)
         {
             LogError(ex);
-            MessageBox.Show(ex.Message, "EyePTV", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(LogText.Redact(ex.Message), "EyePTV", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         Player?.Dispose();
+        _single?.Dispose();
         base.OnExit(e);
     }
 }

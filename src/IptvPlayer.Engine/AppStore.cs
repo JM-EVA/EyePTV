@@ -94,8 +94,32 @@ public sealed class AppStore
             JsonSerializer.Serialize(fs, value, indented ? Pretty : Compact);
         }
 
-        if (File.Exists(path)) File.Replace(tmp, path, null);
+        if (File.Exists(path))
+        {
+            BackupDaily(file, path);
+            File.Replace(tmp, path, null);
+        }
         else File.Move(tmp, path);
+    }
+
+    private const int BackupsKept = 5;
+
+    /// <summary>Bewaart per dag één kopie (de versie van vóór de eerste schrijfactie) van je lijst, voortgang en bronnen; de laatste 5 blijven staan.</summary>
+    private void BackupDaily(string file, string path)
+    {
+        if (file is not ("personal.json" or "watch.json" or "sources.json")) return;
+        try
+        {
+            var dir = Path.Combine(Root, "backups");
+            Directory.CreateDirectory(dir);
+            var copy = Path.Combine(dir, $"{file}.{DateTime.Now:yyyyMMdd}");
+            if (File.Exists(copy)) return;
+            File.Copy(path, copy);
+            foreach (var old in Directory.GetFiles(dir, file + ".*").OrderByDescending(f => f, StringComparer.Ordinal).Skip(BackupsKept))
+                File.Delete(old);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     public void Delete(string file)

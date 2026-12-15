@@ -348,6 +348,7 @@ public sealed class SourcesViewModel : ObservableObject
         {
             IsBusy = false;
             RefreshRows();
+            ReleaseMemory();
         }
 
         if (failures.Count > 0)
@@ -371,7 +372,15 @@ public sealed class SourcesViewModel : ObservableObject
         {
             IsBusy = false;
             RefreshRows();
+            ReleaseMemory();
         }
+    }
+
+    /// <summary>De catalogus (honderden MB json) staat na een sync nog in geheugen; geef dat terug, ook uit de Large Object Heap.</summary>
+    private static void ReleaseMemory()
+    {
+        System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
     }
 
     private async Task<SyncOutcome> SyncCoreAsync(SourceRow row, bool interactive)
