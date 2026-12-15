@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO.Compression;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
@@ -85,12 +86,18 @@ public static class XmltvParser
         {
             if (xr.NodeType == XmlNodeType.Element && xr.Name == "channel")
             {
-                var el = (XElement)XNode.ReadFrom(xr);
-                var id = (string?)el.Attribute("id");
-                if (string.IsNullOrEmpty(id)) continue;
-                foreach (var dn in el.Elements("display-name"))
+                var id = xr.GetAttribute("id");
+                var names = new List<string>();
+                EachChild(xr, child =>
                 {
-                    var loose = TextUtil.NormalizeLoose(dn.Value);
+                    if (child != "display-name") return false;
+                    names.Add(ReadCapped(xr, MaxNameChars));
+                    return true;
+                });
+                if (string.IsNullOrEmpty(id)) continue;
+                foreach (var dn in names)
+                {
+                    var loose = TextUtil.NormalizeLoose(dn);
                     if (loose.Length == 0) continue;
                     if (wantedLooseNames.Contains(loose))
                     {
@@ -101,17 +108,24 @@ public static class XmltvParser
             }
             else if (xr.NodeType == XmlNodeType.Element && xr.Name == "programme")
             {
-                var el = (XElement)XNode.ReadFrom(xr);
-                var channel = (string?)el.Attribute("channel");
-                if (string.IsNullOrEmpty(channel) || !accepted.Contains(channel)) continue;
+                var channel = xr.GetAttribute("channel");
+                var startText = xr.GetAttribute("start");
+                var stopText = xr.GetAttribute("stop");
+                string? title = null, desc = null;
+                EachChild(xr, child =>
+                {
+                    if (child == "title" && title == null) title = ReadCapped(xr, MaxTitleChars).Trim();
+                    else if (child == "desc" && desc == null) desc = ReadCapped(xr, MaxDescChars).Trim();
+                    else return false;
+                    return true;
+                });
 
-                if (!TryParseTime((string?)el.Attribute("start"), out var start)) continue;
-                if (!TryParseTime((string?)el.Attribute("stop"), out var stop)) continue;
+                if (string.IsNullOrEmpty(channel) || !accepted.Contains(channel)) continue;
+                if (!TryParseTime(startText, out var start)) continue;
+                if (!TryParseTime(stopText, out var stop)) continue;
                 if (stop <= windowStartUtc || start >= windowEndUtc) continue;
 
-                var title = el.Element("title")?.Value?.Trim();
                 if (string.IsNullOrEmpty(title)) title = "(geen titel)";
-                var desc = el.Element("desc")?.Value?.Trim();
 
                 if (!data.Programmes.TryGetValue(channel, out var list))
                     data.Programmes[channel] = list = new List<Programme>();
@@ -125,6 +139,44 @@ public static class XmltvParser
 
         foreach (var list in data.Programmes.Values) list.Sort((a, b) => a.StartUtc.CompareTo(b.StartUtc));
         return data;
+    }
+
+    private const int MaxNameChars = 200, MaxTitleChars = 500, MaxDescChars = 4000;
+
+    /// <summary>
+    /// Loopt de kinderen van het huidige element af (zonder het hele element in geheugen te laden) en laat daarna de lezer achter na het element.
+    /// <paramref name="handle"/> geeft true als het kind is gelezen (met <see cref="ReadCapped"/>), anders wordt het overgeslagen.
+    /// </summary>
+    private static void EachChild(XmlReader xr, Func<string, bool> handle)
+    {
+        if (xr.IsEmptyElement) { xr.Read(); return; }
+        var depth = xr.Depth;
+        xr.Read();
+        while (!xr.EOF && xr.Depth > depth)
+        {
+            if (xr.NodeType == XmlNodeType.Element) { if (!handle(xr.Name)) xr.Skip(); }
+            else xr.Read();
+        }
+        if (xr.NodeType == XmlNodeType.EndElement) xr.Read();
+    }
+
+    /// <summary>Leest de tekst van het element in stukken en bewaart hooguit <paramref name="max"/> tekens: een element van honderden MB kost dan geen geheugen.</summary>
+    private static string ReadCapped(XmlReader xr, int max)
+    {
+        var sb = new StringBuilder();
+        var buffer = new char[1024];
+        using (var sub = xr.ReadSubtree())
+        {
+            while (sub.Read())
+            {
+                if (sub.NodeType is not (XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace)) continue;
+                int n;
+                while ((n = sub.ReadValueChunk(buffer, 0, buffer.Length)) > 0)
+                    if (sb.Length < max) sb.Append(buffer, 0, Math.Min(n, max - sb.Length));
+            }
+        }
+        xr.Read(); // na ReadSubtree staat de lezer op het eindelement; één stap verder
+        return sb.ToString();
     }
 
     private static readonly Regex TimeRx = new(@"^\s*(\d{12,14})\s*([+-]\d{4})?\s*$", RegexOptions.Compiled);

@@ -10,6 +10,12 @@ public static class HardeningTests
     private static (string, Func<Task>) T(string name, Action a) => ("Hardening: " + name, () => { a(); return Task.CompletedTask; });
     private static (string, Func<Task>) TA(string name, Func<Task> a) => ("Hardening: " + name, a);
 
+    private static Exception? Record(Action a)
+    {
+        try { a(); return null; }
+        catch (Exception e) { return e; }
+    }
+
     public static IEnumerable<(string, Func<Task>)> All()
     {
         yield return T("M3U: te veel items wordt geweigerd", () =>
@@ -99,5 +105,107 @@ public static class HardeningTests
             Assert.Equal(".._.._x", DownloadManager.Clean("../..\\x").Replace("_", "_"));
             Assert.Equal("download", DownloadManager.Clean("..."));
         });
+
+        // ---------- XMLTV: aanvallen via de EPG ----------
+
+        yield return T("XMLTV: een externe entiteit (XXE) wordt geweigerd en niet gelezen", () =>
+        {
+            var secret = Path.Combine(Path.GetTempPath(), "eyeptv-xxe-" + Guid.NewGuid().ToString("N") + ".txt");
+            File.WriteAllText(secret, "GEHEIM-GEHEIM");
+            try
+            {
+                var xml = $"<?xml version=\"1.0\"?><!DOCTYPE tv [<!ENTITY x SYSTEM \"{new Uri(secret).AbsoluteUri}\">]>" +
+                          "<tv><channel id=\"a\"><display-name>A</display-name></channel>" +
+                          "<programme channel=\"a\" start=\"20260101000000 +0000\" stop=\"20260101010000 +0000\"><title>T</title><desc>&x;</desc></programme></tv>";
+                // De DTD wordt genegeerd, dus de entiteit is onbekend en het document wordt geweigerd: er wordt niets gelezen.
+                var ex = Record(() => XmltvParser.Parse(new MemoryStream(Encoding.UTF8.GetBytes(xml)), new HashSet<string> { "a" }, new HashSet<string>(),
+                    new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
+                Assert.True(ex is System.Xml.XmlException, "verwachtte een XmlException, kreeg " + (ex?.GetType().Name ?? "niets"));
+                Assert.False(ex!.Message.Contains("GEHEIM"));
+            }
+            finally { File.Delete(secret); }
+        });
+
+        yield return T("XMLTV: een 'billion laughs'-bom wordt geweigerd en blijft klein", () =>
+        {
+            var sb = new StringBuilder("<?xml version=\"1.0\"?><!DOCTYPE tv [<!ENTITY l0 \"lol\">");
+            for (var i = 1; i <= 9; i++) sb.Append($"<!ENTITY l{i} \"{string.Concat(Enumerable.Repeat($"&l{i - 1};", 10))}\">");
+            sb.Append("]><tv><channel id=\"a\"><display-name>A</display-name></channel>" +
+                      "<programme channel=\"a\" start=\"20260101000000 +0000\" stop=\"20260101010000 +0000\"><title>T</title><desc>&l9;</desc></programme></tv>");
+            var before = GC.GetTotalAllocatedBytes(true);
+            var ex = Record(() => XmltvParser.Parse(new MemoryStream(Encoding.UTF8.GetBytes(sb.ToString())), new HashSet<string> { "a" }, new HashSet<string>(),
+                new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
+            Assert.True(ex is System.Xml.XmlException, "verwachtte een XmlException, kreeg " + (ex?.GetType().Name ?? "niets"));
+            Assert.True(GC.GetTotalAllocatedBytes(true) - before < 50_000_000, "de entiteiten mogen niet worden uitgevouwen");
+        });
+
+        yield return T("XMLTV: een omschrijving van 150 MB kost geen geheugen en wordt afgekapt", () =>
+        {
+            var head = Encoding.UTF8.GetBytes("<tv><channel id=\"a\"><display-name>A</display-name></channel>" +
+                "<programme channel=\"a\" start=\"20260101000000 +0000\" stop=\"20260101010000 +0000\"><title>Titel</title><desc>");
+            var tail = Encoding.UTF8.GetBytes("</desc></programme></tv>");
+            using var stream = new RepeatStream(head, (byte)'x', 150_000_000, tail);
+            var before = GC.GetTotalAllocatedBytes(true);
+            var data = XmltvParser.Parse(stream, new HashSet<string> { "a" }, new HashSet<string>(),
+                new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            var allocated = GC.GetTotalAllocatedBytes(true) - before;
+            Assert.True(allocated < 100_000_000, $"toegewezen {allocated / 1_000_000} MB, dat is te veel voor een afgekapt element");
+            var p = data.Programmes["a"].Single();
+            Assert.Equal("Titel", p.Title);
+            Assert.Equal(4000, p.Description!.Length);
+        });
+
+        yield return T("XMLTV: gewone programma's, lege elementen en kapotte tijden blijven werken", () =>
+        {
+            var xml = "<tv><channel id=\"a\"><display-name>Eén</display-name><icon src=\"x\"/></channel><channel id=\"b\"/>" +
+                "<programme channel=\"a\" start=\"20260101000000 +0000\" stop=\"20260101010000 +0000\"><title lang=\"nl\">Nieuws</title><category>x</category><desc/></programme>" +
+                "<programme channel=\"a\" start=\"kapot\" stop=\"20260101010000 +0000\"><title>Fout</title></programme>" +
+                "<programme channel=\"a\" start=\"20260101010000 +0000\" stop=\"20260101020000 +0000\"><desc><![CDATA[Uitleg & meer]]></desc></programme></tv>";
+            var data = XmltvParser.Parse(new MemoryStream(Encoding.UTF8.GetBytes(xml)), new HashSet<string>(), new HashSet<string> { TextUtil.NormalizeLoose("Eén") },
+                new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            var list = data.Programmes["a"];
+            Assert.Equal(2, list.Count);
+            Assert.Equal("Nieuws", list[0].Title);
+            Assert.Equal("(geen titel)", list[1].Title);
+            Assert.Equal("Uitleg & meer", list[1].Description);
+        });
     }
 }
+
+/// <summary>Stroom van <c>head</c>, dan <c>count</c> keer één byte, dan <c>tail</c>, zonder dat het geheel in geheugen staat.</summary>
+internal sealed class RepeatStream : Stream
+{
+    private readonly byte[] _head, _tail;
+    private readonly byte _fill;
+    private readonly long _count;
+    private long _pos;
+
+    public RepeatStream(byte[] head, byte fill, long count, byte[] tail) { _head = head; _fill = fill; _count = count; _tail = tail; }
+
+    private long Total => _head.Length + _count + _tail.Length;
+    public override bool CanRead => true;
+    public override bool CanSeek => false;
+    public override bool CanWrite => false;
+    public override long Length => Total;
+    public override long Position { get => _pos; set => throw new NotSupportedException(); }
+    public override void Flush() { }
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        var n = 0;
+        while (n < count && _pos < Total)
+        {
+            byte b;
+            if (_pos < _head.Length) b = _head[_pos];
+            else if (_pos < _head.Length + _count) b = _fill;
+            else b = _tail[_pos - _head.Length - _count];
+            buffer[offset + n++] = b;
+            _pos++;
+        }
+        return n;
+    }
+}
+
