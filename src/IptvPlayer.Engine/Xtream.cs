@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Net.Sockets;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -8,7 +9,40 @@ namespace IptvPlayer.Engine;
 public static class HttpFactory
 {
     /// <summary>HttpClient met een VLC-achtige User-Agent (sommige providers blokkeren onbekende agents).</summary>
-    public static HttpClient Create()
+    /// <summary>
+    /// Verbindt met een eigen client voor links van een derde (<see cref="CreateUntrusted"/>): die mogen niet naar adressen op deze pc of in je
+    /// netwerk, ook niet via een omleiding of een naam die daarheen wijst. De controle zit bij het verbinden, dus ook hergebruikte
+    /// verbindingen zijn al gecontroleerd (daarom een aparte client en geen vlag per aanvraag).
+    /// </summary>
+    private static async ValueTask<Stream> ConnectPublicOnlyAsync(SocketsHttpConnectionContext context, CancellationToken ct)
+    {
+        var address = await PublicAddressAsync(context.DnsEndPoint.Host, ct);
+        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+        try
+        {
+            await socket.ConnectAsync(address, context.DnsEndPoint.Port, ct);
+            return new NetworkStream(socket, ownsSocket: true);
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
+    }
+
+    private static async Task<IPAddress> PublicAddressAsync(string host, CancellationToken ct)
+    {
+        var addresses = IPAddress.TryParse(host.Trim('[', ']'), out var literal) ? new[] { literal } : await Dns.GetHostAddressesAsync(host, ct);
+        return addresses.FirstOrDefault(a => !HostPolicy.IsPrivate(a))
+            ?? throw new HttpRequestException("Deze link wijst naar een adres op deze pc of in je netwerk en wordt niet geladen.");
+    }
+
+    public static HttpClient Create() => Create(blockPrivate: false);
+
+    /// <summary>Voor links uit een afspeellijst van een derde (bijv. de EPG-link): geen verbindingen met adressen op deze pc of in je netwerk.</summary>
+    public static HttpClient CreateUntrusted() => Create(blockPrivate: true);
+
+    private static HttpClient Create(bool blockPrivate)
     {
         var handler = new SocketsHttpHandler
         {
@@ -16,6 +50,7 @@ public static class HttpFactory
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),
             ConnectTimeout = TimeSpan.FromSeconds(20)
         };
+        if (blockPrivate) handler.ConnectCallback = ConnectPublicOnlyAsync;
         var http = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(5) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("VLC/3.0.21 LibVLC/3.0.21");
         return http;

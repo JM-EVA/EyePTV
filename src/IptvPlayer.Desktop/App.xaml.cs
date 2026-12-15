@@ -43,7 +43,7 @@ public partial class App : Application
             // Wachtwoorden en inlog-links worden versleuteld opgeslagen; de sleutel is beschermd met Windows DPAPI.
             var store = new AppStore(cipher: FileCipher.Open(AppStore.DefaultRoot, new DpapiKeyProtector()));
             var library = new Library(store);
-            var epg = new EpgService(http, store);
+            var epg = new EpgService(http, store, HttpFactory.CreateUntrusted());
 
             Player = new LibVlcPlayerService();
             var thumbnails = new LibVlcThumbnailService(Player.LibVlc, LibVlcThumbnailService.DefaultFolder);

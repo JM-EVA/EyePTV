@@ -161,13 +161,16 @@ public sealed class EpgService
 {
     private const string CacheFile = "epg.json";
     private readonly HttpClient _http;
+    private readonly HttpClient _untrustedHttp;
     private readonly AppStore _store;
 
     public EpgData Data { get; private set; } = EpgData.Empty;
 
-    public EpgService(HttpClient http, AppStore store)
+    /// <param name="untrustedHttp">Voor EPG-links uit een afspeellijst van een derde (zie <see cref="HttpFactory.CreateUntrusted"/>); zonder opgave dezelfde client.</param>
+    public EpgService(HttpClient http, AppStore store, HttpClient? untrustedHttp = null)
     {
         _http = http;
+        _untrustedHttp = untrustedHttp ?? http;
         _store = store;
     }
 
@@ -208,7 +211,7 @@ public sealed class EpgService
 
             try
             {
-                var part = await DownloadAndParseAsync(url!, ids, names, from, to, ct);
+                var part = await DownloadAndParseAsync(url!, IsFromPlaylist(source), ids, names, from, to, ct);
                 combined.Merge(part);
                 any = true;
             }
@@ -242,13 +245,27 @@ public sealed class EpgService
     private const long MaxDownloadBytes = 500L * 1024 * 1024;
     private const long MaxUnpackedBytes = 1536L * 1024 * 1024;
 
-    private async Task<EpgData> DownloadAndParseAsync(string url, ISet<string> ids, ISet<string> names,
+    /// <summary>
+    /// True als de EPG-link uit de afspeellijst zelf komt (url-tvg) en naar een andere host wijst dan de lijst: die is van een derde
+    /// en mag niet naar adressen in je eigen netwerk. Een eigen EPG-link of die van je eigen server blijft gewoon werken.
+    /// </summary>
+    public static bool IsFromPlaylist(IptvSource source)
+    {
+        if (source.Kind != SourceKind.M3uUrl || !string.IsNullOrWhiteSpace(source.EpgUrl)) return false;
+        if (!Uri.TryCreate(source.DiscoveredEpgUrl, UriKind.Absolute, out var epg)) return false;
+        return !Uri.TryCreate(source.M3uUrl, UriKind.Absolute, out var list) || !string.Equals(list.Host, epg.Host, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task<EpgData> DownloadAndParseAsync(string url, bool untrusted, ISet<string> ids, ISet<string> names,
         DateTime from, DateTime to, CancellationToken ct)
     {
+        if (untrusted && Uri.TryCreate(url, UriKind.Absolute, out var target) && HostPolicy.IsPrivateUrl(target))
+            throw new HttpRequestException("De EPG-link uit de afspeellijst wijst naar een adres op deze pc of in je netwerk en wordt niet geladen.");
+
         var tmp = Path.Combine(Path.GetTempPath(), "iptvplayer-epg-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
-            using (var resp = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
+            using (var resp = await (untrusted ? _untrustedHttp : _http).GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
             {
                 if (!resp.IsSuccessStatusCode)
                     throw new HttpRequestException($"EPG-server antwoordde met {(int)resp.StatusCode} {resp.ReasonPhrase}.");
