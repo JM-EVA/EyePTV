@@ -338,8 +338,7 @@ public sealed class SourcesViewModel : ObservableObject
                 if (!row.Source.InitialImportDone) continue; // eerst moet de gebruiker kiezen
                 try
                 {
-                    var outcome = await SyncCoreAsync(row, interactive: false);
-                    foreach (var w in outcome.Catalog.Warnings ?? Array.Empty<string>()) warnings.Add($"{row.Name}: {w}");
+                    foreach (var w in await SyncWarningsAsync(row)) warnings.Add($"{row.Name}: {w}");
                 }
                 catch (Exception ex) { failures.Add($"{row.Name}: {ex.Message}"); }
             }
@@ -382,6 +381,10 @@ public sealed class SourcesViewModel : ObservableObject
         System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
         GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
     }
+
+    /// <summary>Apart, zodat de hele catalogus (in het resultaat) niet in de toestand van SyncAllAsync blijft hangen en het geheugen echt vrijkomt.</summary>
+    private async Task<IReadOnlyList<string>> SyncWarningsAsync(SourceRow row) =>
+        (await SyncCoreAsync(row, interactive: false)).Catalog.Warnings?.ToList() ?? new List<string>();
 
     private async Task<SyncOutcome> SyncCoreAsync(SourceRow row, bool interactive)
     {
