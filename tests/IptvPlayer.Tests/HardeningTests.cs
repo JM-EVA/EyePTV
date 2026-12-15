@@ -89,5 +89,15 @@ public static class HardeningTests
             await Assert.ThrowsAsync<HttpRequestException>(() => untrusted.GetStringAsync($"http://localhost:{port}/x"));
             Assert.Equal(before, served, "de server kreeg niets te zien");
         });
+
+        yield return T("Bestandsnaam: apparaatnamen (CON, NUL, COM1 …) en rare tekens worden onschadelijk gemaakt", () =>
+        {
+            foreach (var bad in new[] { "CON", "nul", "Com1", "LPT9", "aux", "PRN " })
+                Assert.True(DownloadManager.Clean(bad).StartsWith("_"), bad + " moet een voorvoegsel krijgen");
+            Assert.Equal("Console", DownloadManager.Clean("Console"));
+            Assert.Equal("COM10", DownloadManager.Clean("COM10"));
+            Assert.Equal(".._.._x", DownloadManager.Clean("../..\\x").Replace("_", "_"));
+            Assert.Equal("download", DownloadManager.Clean("..."));
+        });
     }
 }

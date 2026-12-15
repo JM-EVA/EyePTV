@@ -418,12 +418,17 @@ public sealed class DownloadManager
         return KnownExtensions.Contains(ext) ? ext : ".mp4";
     }
 
-    private static string Clean(string s)
+    private static readonly System.Text.RegularExpressions.Regex ReservedName =
+        new(@"^(CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    /// <summary>Veilige bestandsnaam uit een titel: geen verboden tekens en geen apparaatnamen als CON of NUL (die Windows als apparaat opent, niet als bestand).</summary>
+    public static string Clean(string s)
     {
         var invalid = Path.GetInvalidFileNameChars();
         var chars = s.Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c).ToArray();
-        var t = new string(chars).Trim().TrimEnd('.');
-        return t.Length == 0 ? "download" : t;
+        var t = new string(chars).Trim().TrimEnd('.', ' ');
+        if (t.Length == 0) return "download";
+        return ReservedName.IsMatch(t) ? "_" + t : t;
     }
 
     /// <summary>Het schrijven naar de schijf mislukte (vol, geen rechten): opnieuw proberen heeft geen zin.</summary>
