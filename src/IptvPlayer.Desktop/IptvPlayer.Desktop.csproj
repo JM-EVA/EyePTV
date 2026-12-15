@@ -35,8 +35,11 @@
   -->
   <PropertyGroup>
     <VlcX264Plugin>$(ProgramW6432)\VideoLAN\VLC\plugins\codec\libx264_plugin.dll</VlcX264Plugin>
+    <!-- Een plug-in uit een andere VLC-versie naast de LibVLC van het pakket is een risico (en kan crashen): alleen bij dezelfde versie meenemen (PackagedVlcVersion gelijk houden aan de PackageReference hieronder). -->
+    <InstalledVlcVersion>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\VideoLAN\VLC', 'Version', null, RegistryView.Registry64))</InstalledVlcVersion>
+    <PackagedVlcVersion>3.0.24</PackagedVlcVersion>
   </PropertyGroup>
-  <ItemGroup Condition="Exists('$(VlcX264Plugin)')">
+  <ItemGroup Condition="Exists('$(VlcX264Plugin)') And '$(InstalledVlcVersion)' == '$(PackagedVlcVersion)'">
     <Content Include="$(VlcX264Plugin)" Link="libvlc\win-x64\plugins\codec\libx264_plugin.dll"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
