@@ -90,17 +90,16 @@ public static class SecurityTests
             Assert.Equal("en", settingsAgain.Current.AudioLanguage);
         });
 
-        yield return T("opslag: een oud, leesbaar bestand wordt bij het lezen meteen versleuteld", () =>
+        yield return T("opslag: een leesbaar gevoelig bestand wordt niet vertrouwd maar apart gezet", () =>
         {
             using var tmp = new TempStore();
             File.WriteAllText(tmp.Store.PathOf("sources.json"),
-                "[{\"id\":\"a\",\"name\":\"Oud\",\"kind\":1,\"server\":\"http://x\",\"username\":\"u\",\"password\":\"OUDWACHTWOORD\"}]");
+                "[{\"id\":\"a\",\"name\":\"Neppe bron\",\"kind\":1,\"server\":\"http://x\",\"username\":\"u\",\"password\":\"p\"}]");
 
             var store = new AppStore(tmp.Store.Root, FileCipher.Open(tmp.Store.Root, new ReverseProtector()));
             var lib = new Library(store);
-            Assert.Equal("OUDWACHTWOORD", lib.Sources.Single().Password, "inhoud blijft behouden");
-            Assert.True(FileCipher.IsEncrypted(File.ReadAllBytes(store.PathOf("sources.json"))), "nu versleuteld");
-            Assert.False(RawText(store, "sources.json").Contains("OUDWACHTWOORD"));
+            Assert.Equal(0, lib.Sources.Count, "een bestand dat niet door de app is versleuteld, wordt niet gebruikt");
+            Assert.Equal(1, Directory.GetFiles(store.Root, "sources.json.unreadable-*").Length, "apart gezet in plaats van gewist");
         });
 
         yield return T("opslag: een bestand van een ander Windows-account wordt apart gezet, niet overschreven", () =>

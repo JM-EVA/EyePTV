@@ -693,15 +693,35 @@
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="32,8,32,28">
-                <StackPanel>
-                    <ItemsControl ItemsSource="{Binding BrowseTitles}" ItemsPanel="{StaticResource WrapItems}" ItemTemplate="{StaticResource TitlePoster}"/>
-                    <TextBlock Text="{Binding BrowseTruncatedText}" Style="{StaticResource DimText}" Margin="8,12,0,0"
-                               Visibility="{Binding BrowseTitlesTruncated, Converter={StaticResource BoolToVis}}"/>
-                    <TextBlock Text="Niets gevonden." Style="{StaticResource DimText}" HorizontalAlignment="Center" Margin="0,40,0,0"
-                               Visibility="{Binding HasNoBrowseTitles, Converter={StaticResource BoolToVis}}"/>
-                </StackPanel>
-            </ScrollViewer>
+            <DockPanel Grid.Row="1">
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding BrowseTruncatedText}" Style="{StaticResource DimText}" Margin="40,8,0,16"
+                           Visibility="{Binding BrowseTitlesTruncated, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock DockPanel.Dock="Top" Text="Niets gevonden." Style="{StaticResource DimText}" HorizontalAlignment="Center" Margin="0,40,0,0"
+                           Visibility="{Binding HasNoBrowseTitles, Converter={StaticResource BoolToVis}}"/>
+                <!-- Rijen van posters in een virtualiserende lijst: alleen wat in beeld is wordt gemaakt (aantal per rij: Browse_SizeChanged) -->
+                <ItemsControl x:Name="BrowseList" ItemsSource="{Binding BrowseRows}" SizeChanged="Browse_SizeChanged"
+                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.CanContentScroll="True">
+                    <ItemsControl.Template>
+                        <ControlTemplate TargetType="ItemsControl">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,8,32,12" Focusable="False">
+                                <ItemsPresenter/>
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </ItemsControl.Template>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding}" ItemTemplate="{StaticResource TitlePoster}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
         </Grid>
     </Grid>
 </UserControl>

@@ -15,6 +15,13 @@ public partial class ChannelsView : UserControl
 
     private ChannelsViewModel? Vm => DataContext as ChannelsViewModel;
 
+    /// <summary>Hoeveel posters (170 breed + 2x8 marge) er naast elkaar passen, na aftrek van de opvulling en de schuifbalk.</summary>
+    private void Browse_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (Vm is { } vm)
+            vm.BrowseColumns = (int)((e.NewSize.Width - 64 - SystemParameters.VerticalScrollBarWidth) / 186);
+    }
+
     private void UserControl_Loaded(object sender, RoutedEventArgs e)
     {
         // De speler leeft in de app zelf; hier koppelen we alleen het beeld eraan.

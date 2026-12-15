@@ -29,13 +29,12 @@ public interface IKeyProtector
 /// <summary>
 /// Versleutelt bestanden met wachtwoorden en inlog-links (AES-256-GCM). De sleutel zelf staat in key.dpapi,
 /// beschermd door Windows (DPAPI): alleen jouw Windows-account op deze pc kan hem lezen.
-/// Formaat van een bestand: magic (8) | nonce (12) | tag (16) | versleutelde data. Versie 2 bindt de data aan de bestandsnaam
-/// (extra geauthenticeerde gegevens): een bestand dat onder een andere naam is gezet, wordt geweigerd.
+/// Formaat van een bestand: magic (8) | nonce (12) | tag (16) | versleutelde data. De data is aan de bestandsnaam gebonden
+/// (extra geauthenticeerde gegevens): een bestand dat onder een andere naam is gezet, wordt geweigerd. Oudere formaten worden niet meer gelezen.
 /// </summary>
 public sealed class FileCipher
 {
     private static readonly byte[] Magic = { (byte)'E', (byte)'Y', (byte)'E', (byte)'P', (byte)'T', (byte)'V', (byte)'2', 0 };
-    private static readonly byte[] MagicV1 = { (byte)'E', (byte)'Y', (byte)'E', (byte)'P', (byte)'T', (byte)'V', (byte)'1', 0 };
     private const int NonceSize = 12, TagSize = 16;
     private readonly byte[] _key;
 
@@ -68,14 +67,8 @@ public sealed class FileCipher
         return new FileCipher(key);
     }
 
-    public static bool IsEncrypted(ReadOnlySpan<byte> data) => IsCurrent(data) || IsLegacy(data);
-
-    private static bool IsCurrent(ReadOnlySpan<byte> data) =>
+    public static bool IsEncrypted(ReadOnlySpan<byte> data) =>
         data.Length >= Magic.Length + NonceSize + TagSize && data[..Magic.Length].SequenceEqual(Magic);
-
-    /// <summary>Versie 1 (zonder koppeling aan de bestandsnaam); wordt bij het lezen omgezet naar versie 2.</summary>
-    public static bool IsLegacy(ReadOnlySpan<byte> data) =>
-        data.Length >= MagicV1.Length + NonceSize + TagSize && data[..MagicV1.Length].SequenceEqual(MagicV1);
 
     /// <param name="associatedData">Wordt als "stempel" (de bestandsnaam) meegerekend: bij ontsleutelen moet dezelfde waarde worden opgegeven.</param>
     public byte[] Encrypt(byte[] plain, ReadOnlySpan<byte> associatedData = default)
@@ -93,7 +86,6 @@ public sealed class FileCipher
     public byte[] Decrypt(byte[] data, ReadOnlySpan<byte> associatedData = default)
     {
         if (!IsEncrypted(data)) throw new CryptographicException("Geen versleuteld EyePTV-bestand.");
-        if (IsLegacy(data)) associatedData = default; // versie 1 kende geen stempel
         var nonce = data.AsSpan(Magic.Length, NonceSize);
         var tag = data.AsSpan(Magic.Length + NonceSize, TagSize);
         var cipher = data.AsSpan(Magic.Length + NonceSize + TagSize);

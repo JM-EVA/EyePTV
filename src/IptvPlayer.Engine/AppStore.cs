@@ -65,17 +65,11 @@ public sealed class AppStore
         var raw = File.ReadAllBytes(path);
         var encrypted = FileCipher.IsEncrypted(raw);
         if (encrypted && _cipher is null) throw new CryptographicException("Versleuteld bestand zonder sleutel.");
+        // Met een sleutel hoort een gevoelig bestand versleuteld te zijn; een leesbaar bestand kan door een ander programma zijn neergezet.
+        if (!encrypted && _cipher is not null) throw new CryptographicException("Gevoelig bestand is niet versleuteld.");
 
         var json = encrypted ? _cipher!.Decrypt(raw, Stamp(file)) : raw;
-        var value = JsonSerializer.Deserialize<T>(json, Pretty);
-        if (value is null) return fallback();
-
-        // Oud, leesbaar of nog niet aan de bestandsnaam gebonden bestand: meteen in het huidige formaat terugschrijven.
-        if (_cipher is not null && (!encrypted || FileCipher.IsLegacy(raw)))
-        {
-            try { Save(file, value, indented: !file.StartsWith("catalog-", StringComparison.Ordinal)); } catch (IOException) { }
-        }
-        return value;
+        return JsonSerializer.Deserialize<T>(json, Pretty) ?? fallback();
     }
 
     private static byte[] Stamp(string file) => System.Text.Encoding.UTF8.GetBytes(file);

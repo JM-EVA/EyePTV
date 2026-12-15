@@ -19,6 +19,29 @@ public sealed partial class ChannelsViewModel
     /// <summary>De films of series van de gekozen groep, als posters.</summary>
     public IReadOnlyList<ChannelRow> BrowseTitles => ShowBrowse ? _rows.Take(BrowseLimit).ToList() : Array.Empty<ChannelRow>();
 
+    private int _browseColumns = 6;
+
+    /// <summary>Aantal posters naast elkaar (door het scherm gezet op basis van de breedte).</summary>
+    public int BrowseColumns
+    {
+        get => _browseColumns;
+        set
+        {
+            value = Math.Max(1, value);
+            if (value == _browseColumns) return;
+            _browseColumns = value;
+            Raise(nameof(BrowseColumns));
+            Raise(nameof(BrowseRows));
+        }
+    }
+
+    /// <summary>
+    /// <see cref="BrowseTitles"/> in rijen van <see cref="BrowseColumns"/>. Het scherm toont rijen in een virtualiserende lijst:
+    /// alleen de rijen in beeld krijgen echte tegels en plaatjes.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<ChannelRow>> BrowseRows =>
+        BrowseTitles.Chunk(BrowseColumns).Select(r => (IReadOnlyList<ChannelRow>)r).ToList();
+
     public bool BrowseTitlesTruncated => ShowBrowse && _rows.Count > BrowseLimit;
     public bool HasNoBrowseTitles => ShowBrowse && _rows.Count == 0;
 
@@ -31,6 +54,7 @@ public sealed partial class ChannelsViewModel
     {
         Raise(nameof(ShowBrowse));
         Raise(nameof(BrowseTitles));
+        Raise(nameof(BrowseRows));
         Raise(nameof(BrowseTitlesTruncated));
         Raise(nameof(HasNoBrowseTitles));
         Raise(nameof(BrowseTitle));

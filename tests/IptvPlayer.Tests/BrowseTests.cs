@@ -44,6 +44,19 @@ public static class BrowseTests
             Assert.True(!vm.ShowBrowse, "een titel kiezen opent de speler");
         });
 
+        yield return T("posters staan in rijen van BrowseColumns, zodat het scherm ze kan virtualiseren", () =>
+        {
+            var (tmp, vm, _) = Create();
+            using var _t = tmp;
+            vm.SelectKind(ContentKind.Movie);
+            vm.BrowseColumns = 2;
+            Assert.Sequence(new[] { 2, 1 }, vm.BrowseRows.Select(r => r.Count));
+            Assert.Sequence(new[] { "Alien", "Die Hard", "Heat" }, vm.BrowseRows.SelectMany(r => r).Select(r => r.Name));
+            vm.BrowseColumns = 0;
+            Assert.Equal(1, vm.BrowseColumns, "minimaal één");
+            Assert.Equal(3, vm.BrowseRows.Count);
+        });
+
         yield return T("theatermodus verbergt de zijpanelen alleen als er iets speelt", () =>
         {
             var (tmp, vm, _) = Create();

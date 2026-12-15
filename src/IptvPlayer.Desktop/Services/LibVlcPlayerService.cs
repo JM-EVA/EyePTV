@@ -34,8 +34,9 @@ public sealed class LibVlcPlayerService : IPlayerService, IDisposable
         // - 3 seconden buffer vangt hakkelende aanvoer op;
         // - http-reconnect: kapt de provider een stream plotseling af, dan pakt LibVLC hem zelf weer op.
         // Geen eigen geluidsfilters of equalizer: die gaven een fluitend, vervormd geluid.
+        // - avcodec-hw=any: videobeeld laten decoderen door de videokaart (DXVA2/D3D11VA) waar dat kan; anders software. Expliciet gezet zodat dit niet van een standaardwaarde afhangt.
         // - audio-desync: WaveOut loopt een kwart seconde achter het beeld aan; een negatieve waarde laat het geluid eerder klinken.
-        _libVlc = new LibVLC("--aout=waveout", "--audio-desync=-250", "--network-caching=3000", "--http-reconnect", "--no-lua");
+        _libVlc = new LibVLC("--aout=waveout", "--audio-desync=-250", "--network-caching=3000", "--http-reconnect", "--no-lua", "--avcodec-hw=any");
         MediaPlayer = new MediaPlayer(_libVlc);
         MediaPlayer.EncounteredError += (_, _) =>
             _dispatcher.InvokeAsync(() => PlaybackError?.Invoke("Afspelen mislukt. De zender is mogelijk offline of de verbinding is verbroken."));

@@ -124,37 +124,31 @@ public static class HardeningTests
             Assert.True(Directory.GetFiles(tmp.Store.Root, "recordings.json.unreadable-*").Length == 1, "apart gezet in plaats van overschreven");
         });
 
-        yield return T("opslag: een oud (versie 1) versleuteld bestand wordt gelezen en meteen aan zijn naam gebonden", () =>
-        {
-            using var tmp = new TempStore();
-            var key = RandomNumberGenerator.GetBytes(32);
-            var cipher = new FileCipher(key);
-
-            // Bouw een versie-1-bestand zoals de vorige app dat schreef: zelfde indeling, andere magic, geen stempel.
-            var v2 = cipher.Encrypt(Encoding.UTF8.GetBytes("[\"oud\"]")); // zonder stempel
-            var v1 = (byte[])v2.Clone();
-            v1[6] = (byte)'1';
-            Assert.True(FileCipher.IsLegacy(v1));
-            File.WriteAllBytes(Path.Combine(tmp.Store.Root, "settings.json"), v1);
-
-            var store = new AppStore(tmp.Store.Root, cipher);
-            Assert.Sequence(new[] { "oud" }, store.Load<List<string>>("settings.json", () => new List<string>()));
-            var raw = File.ReadAllBytes(store.PathOf("settings.json"));
-            Assert.False(FileCipher.IsLegacy(raw), "omgezet naar het nieuwe formaat");
-            Assert.True(FileCipher.IsEncrypted(raw));
-            Assert.Sequence(new[] { "oud" }, new AppStore(tmp.Store.Root, cipher).Load<List<string>>("settings.json", () => new List<string>()));
-        });
-
-        yield return T("opslag: kijkgeschiedenis en herinneringen staan nu versleuteld; een oud leesbaar bestand wordt omgezet", () =>
+        yield return T("opslag: een oud (versie 1) of leesbaar gevoelig bestand wordt niet meer gelezen maar apart gezet", () =>
         {
             using var tmp = new TempStore();
             var cipher = new FileCipher(RandomNumberGenerator.GetBytes(32));
-            File.WriteAllText(Path.Combine(tmp.Store.Root, "watch.json"), "[\"LEESBARE-GESCHIEDENIS\"]");
+            var v1 = cipher.Encrypt(Encoding.UTF8.GetBytes("[\"oud\"]"));
+            v1[6] = (byte)'1'; // oud formaat
+            File.WriteAllBytes(Path.Combine(tmp.Store.Root, "settings.json"), v1);
+            File.WriteAllText(Path.Combine(tmp.Store.Root, "watch.json"), "[\"LEESBAAR\"]");
+
             var store = new AppStore(tmp.Store.Root, cipher);
-            Assert.Sequence(new[] { "LEESBARE-GESCHIEDENIS" }, store.Load<List<string>>("watch.json", () => new List<string>()));
-            Assert.False(Encoding.UTF8.GetString(File.ReadAllBytes(store.PathOf("watch.json"))).Contains("LEESBARE"), "watch.json is niet meer leesbaar");
+            Assert.Sequence(new[] { "leeg" }, store.Load<List<string>>("settings.json", () => new List<string> { "leeg" }));
+            Assert.Sequence(new[] { "leeg" }, store.Load<List<string>>("watch.json", () => new List<string> { "leeg" }));
+            Assert.Equal(1, Directory.GetFiles(tmp.Store.Root, "settings.json.unreadable-*").Length, "oud formaat apart gezet");
+            Assert.Equal(1, Directory.GetFiles(tmp.Store.Root, "watch.json.unreadable-*").Length, "leesbaar bestand apart gezet");
+        });
+
+        yield return T("opslag: kijkgeschiedenis en herinneringen worden versleuteld opgeslagen", () =>
+        {
+            using var tmp = new TempStore();
+            var store = new AppStore(tmp.Store.Root, new FileCipher(RandomNumberGenerator.GetBytes(32)));
+            store.Save("watch.json", new List<string> { "GESCHIEDENIS-X" });
             store.Save("reminders.json", new List<string> { "PROGRAMMA-X" });
+            Assert.False(Encoding.UTF8.GetString(File.ReadAllBytes(store.PathOf("watch.json"))).Contains("GESCHIEDENIS"), "watch.json is niet leesbaar");
             Assert.False(Encoding.UTF8.GetString(File.ReadAllBytes(store.PathOf("reminders.json"))).Contains("PROGRAMMA"), "reminders.json is niet leesbaar");
+            Assert.Sequence(new[] { "GESCHIEDENIS-X" }, store.Load<List<string>>("watch.json", () => new List<string>()));
         });
 
         // ---------- XMLTV: aanvallen via de EPG ----------
