@@ -9,6 +9,10 @@ public static class M3uParser
 {
     public const string DefaultGroup = "Overig";
 
+    /// <summary>Grenzen voor een afspeellijst van een derde: 200 MB en 1,5 miljoen items (ruim boven wat echte providers sturen).</summary>
+    public const long MaxBytes = 200L * 1024 * 1024;
+    public const int MaxChannels = 1_500_000;
+
     private static readonly Regex AttrRx = new(@"([\w\-\.]+)\s*=\s*""([^""]*)""", RegexOptions.Compiled);
 
     public static M3uPlaylist Parse(string text)
@@ -17,7 +21,7 @@ public static class M3uParser
         return Parse(reader);
     }
 
-    public static M3uPlaylist Parse(TextReader reader)
+    public static M3uPlaylist Parse(TextReader reader, int maxChannels = MaxChannels)
     {
         var channels = new List<Channel>();
         var epgUrls = new List<string>();
@@ -84,6 +88,9 @@ public static class M3uParser
 
             var kind = DetectKind(line);
             var catchupDays = kind == ContentKind.Live ? pending.CatchupDays : 0;
+
+            if (channels.Count >= maxChannels)
+                throw new InvalidDataException($"De afspeellijst heeft meer dan {maxChannels:N0} items en wordt niet geladen.");
 
             channels.Add(new Channel(
                 key,

@@ -16,6 +16,7 @@ public static class TestRegistry
             .Concat(PlayerTests.Tests())
             .Concat(SubtitleTests.Tests())
             .Concat(SecurityTests.Tests())
+            .Concat(HardeningTests.All())
             .Concat(RecordingTests.Tests())
             .Concat(HomeTests.Tests())
             .Concat(AdultTests.Tests())

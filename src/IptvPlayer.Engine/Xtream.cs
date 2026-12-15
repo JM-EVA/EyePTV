@@ -370,7 +370,13 @@ public sealed class CatalogService
 {
     private readonly HttpClient _http;
 
-    public CatalogService(HttpClient http) => _http = http;
+    private readonly long _maxM3uBytes;
+
+    public CatalogService(HttpClient http, long maxM3uBytes = M3uParser.MaxBytes)
+    {
+        _http = http;
+        _maxM3uBytes = maxM3uBytes;
+    }
 
     public HttpClient Http => _http;
 
@@ -388,7 +394,8 @@ public sealed class CatalogService
         if (!resp.IsSuccessStatusCode)
             throw new HttpRequestException($"De server antwoordde met {(int)resp.StatusCode} {resp.ReasonPhrase}.");
 
-        await using var stream = await resp.Content.ReadAsStreamAsync(ct);
+        // Een afspeellijst komt van een derde: zonder grens kan een kwaadwillende (of gekaapte) server het geheugen volschrijven.
+        await using var stream = new LimitedReadStream(await resp.Content.ReadAsStreamAsync(ct), _maxM3uBytes);
         using var reader = new StreamReader(stream, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
         var playlist = await Task.Run(() => M3uParser.Parse(reader), ct);
         return new Catalog(playlist.Channels, playlist.EpgUrls.FirstOrDefault());
