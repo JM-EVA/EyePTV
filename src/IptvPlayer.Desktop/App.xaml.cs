@@ -56,6 +56,7 @@ public partial class App : Application
             window.Show();
 
             _ = StartAsync(vm);
+            _ = Services.AppUpdater.CheckAsync();
         }
         catch (Exception ex)
         {
