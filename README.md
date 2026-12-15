@@ -79,7 +79,9 @@ dotnet publish src/IptvPlayer.Desktop -c Release -r win-x64 --self-contained fal
 ```
 Zonder .NET op de doelpc: `tools\publish.ps1 -SelfContained` maakt `dist\EyePTV-win-x64.zip` (ongeveer 200 MB; uitpakken en `EyePTV.exe` starten). `tools\smoke.ps1` is een rooktest van de draaiende app (opent elk scherm, meet geheugen).
 
-**Installer met updates:** `tools\installer.ps1 -Version 1.0.1` bouwt `dist\releases\EyePTV-win-Setup.exe` (Velopack; installeert per gebruiker, zonder beheerdersrechten). Zet de inhoud van `dist\releases` in een GitHub Release van deze repo; een geïnstalleerde EyePTV vraagt dan bij het starten of de nieuwe versie geïnstalleerd mag worden. De installer is niet ondertekend, dus Windows kan een waarschuwing tonen.
+**Installer met updates:** `tools\installer.ps1 -Version 1.0.1` bouwt `dist\releases\EyePTV-win-Setup.exe` (Velopack; installeert per gebruiker, zonder beheerdersrechten). Zet de inhoud van `dist\releases` in een GitHub Release van deze repo; een geïnstalleerde EyePTV vraagt dan bij het starten of de nieuwe versie geïnstalleerd mag worden. De installer is standaard niet ondertekend, dus Windows kan een waarschuwing tonen; met een eigen code-signing-certificaat kan dat via `-SignParams` (zie de kop van het script).
+
+**Release veilig houden:** een update is code die op elke pc wordt uitgevoerd, dus het GitHub-account is het slot. Zet tweestapsverificatie aan, geef alleen jezelf schrijfrechten op de repo en publiceer releases alleen zelf (bijvoorbeeld met `vpk upload github`). Zet de SHA-256 die `installer.ps1` toont in de releasetekst.
 
 Het afspelen gebeurt met LibVLC (de motor van VLC); die komt mee via het NuGet-pakket `VideoLAN.LibVLC.Windows`.
 
