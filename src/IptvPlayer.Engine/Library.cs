@@ -373,9 +373,19 @@ public sealed class Library
 
     public IReadOnlyList<PersonalChannel> Ordered() => Personal.OrderBy(p => p.SortOrder).ToList();
 
+    /// <summary>Het item zelf plus de andere versies van dezelfde film of serie (die staan in de app als één titel).</summary>
+    private List<PersonalChannel> WithVersions(PersonalChannel channel)
+    {
+        if (channel.Kind == ContentKind.Live) return new() { channel };
+        var key = Titles.Key(channel.DisplayName);
+        var all = Personal.Where(p => p.Kind == channel.Kind && Titles.Key(p.DisplayName) == key).ToList();
+        if (!all.Contains(channel)) all.Add(channel);
+        return all;
+    }
+
     public void SetFavorite(PersonalChannel channel, bool value)
     {
-        channel.IsFavorite = value;
+        foreach (var p in WithVersions(channel)) p.IsFavorite = value;
         SavePersonal();
         Changed?.Invoke();
     }
@@ -384,8 +394,9 @@ public sealed class Library
     public void Rename(PersonalChannel channel, string? name)
     {
         var clean = name?.Trim();
-        channel.CustomName = string.IsNullOrEmpty(clean) || clean == channel.Name ||
-            channel.Kind != ContentKind.Live && clean == Titles.Clean(channel.Name) ? null : clean;
+        foreach (var p in WithVersions(channel))
+            p.CustomName = string.IsNullOrEmpty(clean) || clean == p.Name ||
+                p.Kind != ContentKind.Live && clean == Titles.Clean(p.Name) ? null : clean;
         SavePersonal();
         Changed?.Invoke();
     }
@@ -408,7 +419,7 @@ public sealed class Library
 
     public void Remove(PersonalChannel channel)
     {
-        Personal.Remove(channel);
+        foreach (var p in WithVersions(channel)) Personal.Remove(p);
         Renumber();
         SavePersonal();
         Changed?.Invoke();

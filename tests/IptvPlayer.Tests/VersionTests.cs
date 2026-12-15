@@ -60,5 +60,30 @@ public static class VersionTests
             vm.Rows.Single().PlayCommand.Execute(null);
             Assert.Equal("m:1", vm.Current!.Model.Key);
         });
+
+        yield return T("favoriet, hernoemen en verwijderen gelden voor alle versies", () =>
+        {
+            using var tmp = new TempStore();
+            var lib = new Library(tmp.Store);
+            var src = lib.AddSource(new IptvSource { Name = "XT", Kind = SourceKind.Xtream, Server = "http://srv.test:8080", Username = "jan", Password = "pw", ServerTimeZone = "UTC" });
+            var cat = new List<Channel>
+            {
+                new("m:1", "EN - Dune (2021)", "Actie", "http://srv.test/1.mp4", Kind: ContentKind.Movie),
+                new("m:2", "NL - Dune (2021)", "Actie", "http://srv.test/2.mkv", Kind: ContentKind.Movie),
+                new("m:3", "NL - Heat (1995)", "Actie", "http://srv.test/3.mkv", Kind: ContentKind.Movie),
+            };
+            lib.CommitSelection(src.Id, cat, cat.Select(c => c.Key), cat.Select(c => c.Key));
+            var dune = lib.Personal.First(p => p.Name.Contains("Dune"));
+
+            lib.SetFavorite(dune, true);
+            Assert.Equal(2, lib.Personal.Count(p => p.IsFavorite));
+            lib.Rename(dune, "Duin");
+            Assert.Equal(2, lib.Personal.Count(p => p.CustomName == "Duin"));
+            lib.Rename(dune, null);
+            Assert.Equal(0, lib.Personal.Count(p => p.CustomName != null));
+            lib.Remove(dune);
+            Assert.Equal(1, lib.Personal.Count);
+            Assert.Equal("Heat (1995)", lib.Personal.Single().DisplayName);
+        });
     }
 }
