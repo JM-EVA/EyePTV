@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net8.0-windows7.0": {
+    "net10.0-windows7.0": {
       "LibVLCSharp.WPF": {
         "type": "Direct",
         "requested": "[3.10.2, )",
@@ -10,12 +10,6 @@
         "dependencies": {
           "LibVLCSharp": "3.10.2"
         }
-      },
-      "System.Security.Cryptography.ProtectedData": {
-        "type": "Direct",
-        "requested": "[8.0.0, )",
-        "resolved": "8.0.0",
-        "contentHash": "+TUFINV2q2ifyXauQXRwy4CiBhqvDEDZeVJU7qfxya4aRYOKzVBpN+4acx25VcPB9ywUN6C0n8drWl110PhZEg=="
       },
       "VideoLAN.LibVLC.Windows": {
         "type": "Direct",
@@ -32,6 +26,6 @@
         "type": "Project"
       }
     },
-    "net8.0-windows7.0/win-x64": {}
+    "net10.0-windows7.0/win-x64": {}
   }
 }
