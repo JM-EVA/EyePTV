@@ -55,7 +55,6 @@ public sealed class HomeCard : ObservableObject
 }
 
 /// <summary>Een grote tegel om naar Kanalen, Films, Series of de Gids te gaan.</summary>
-public sealed record HomeTile(string Title, string Subtitle, ICommand Command, string Icon);
 
 /// <summary>
 /// Het beginscherm (in de stijl van Apple TV): vooraan wat je verder kunt kijken, daarna wat er nu op is,
@@ -83,7 +82,6 @@ public sealed class HomeViewModel : ObservableObject
     private IReadOnlyList<HomeCard> _continue = Array.Empty<HomeCard>();
     private IReadOnlyList<HomeCard> _live = Array.Empty<HomeCard>();
     private IReadOnlyList<HomeCard> _recent = Array.Empty<HomeCard>();
-    private IReadOnlyList<HomeTile> _tiles = Array.Empty<HomeTile>();
     private IReadOnlyList<HomeCard> _movies = Array.Empty<HomeCard>();
     private IReadOnlyList<HomeCard> _series = Array.Empty<HomeCard>();
     private string _liveTitle = "Nu op tv";
@@ -135,7 +133,6 @@ public sealed class HomeViewModel : ObservableObject
     public IReadOnlyList<HomeCard> SeriesItems { get => _series; private set { if (Set(ref _series, value)) Raise(nameof(HasSeries)); } }
     public bool HasSeries => _series.Count > 0;
 
-    public IReadOnlyList<HomeTile> Tiles { get => _tiles; private set => Set(ref _tiles, value); }
 
     public string Greeting { get => _greeting; private set => Set(ref _greeting, value); }
 
@@ -154,7 +151,6 @@ public sealed class HomeViewModel : ObservableObject
         BuildLive();
         BuildShelves();
         RefreshRecent();
-        BuildTiles();
         Raise(nameof(IsEmptyLibrary));
     }
 
@@ -380,19 +376,5 @@ public sealed class HomeViewModel : ObservableObject
             .Select(r => new HomeCard(r.Title, $"{r.ChannelName} · {r.StartUtc.ToLocalTime():d MMM HH:mm}", r.LogoUrl, "OPNAME",
                 new RelayCommand(() => { _showPlayer(); _channels.PlayRecording(r); }), landscape: true))
             .ToList();
-    }
-
-    private void BuildTiles()
-    {
-        int Count(ContentKind k) => _library.Personal.Count(p => p.Kind == k);
-        string Text(int n, string one, string many) => n == 0 ? "Nog niets geselecteerd" : n == 1 ? $"1 {one}" : $"{n:N0} {many}";
-
-        Tiles = new[]
-        {
-            new HomeTile("Kanalen", Text(Count(ContentKind.Live), "zender", "zenders"), LiveCommand, "live"),
-            new HomeTile("Films", Text(Count(ContentKind.Movie), "film", "films"), MoviesCommand, "movies"),
-            new HomeTile("Series", Text(Count(ContentKind.Series), "serie", "series"), SeriesCommand, "series"),
-            new HomeTile("Gids", "Programma en opnemen", GuideCommand, "guide"),
-        };
     }
 }

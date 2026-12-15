@@ -21,7 +21,7 @@ public static class XamlChecks
         ("Views/BeheerView.xaml", "Views/BeheerView.xaml.cs", new[] { typeof(BeheerViewModel), typeof(BeheerTab) }),
         ("Views/PreferencesView.xaml", "Views/PreferencesView.xaml.cs", new[] { typeof(SettingsViewModel), typeof(LanguageOption) }),
         ("Views/RecordingsView.xaml", "Views/RecordingsView.xaml.cs", new[] { typeof(SettingsViewModel), typeof(RecordingsViewModel), typeof(RecordingRow) }),
-        ("Views/HomeView.xaml", "Views/HomeView.xaml.cs", new[] { typeof(HomeViewModel), typeof(HomeCard), typeof(HomeTile) }),
+        ("Views/HomeView.xaml", "Views/HomeView.xaml.cs", new[] { typeof(HomeViewModel), typeof(HomeCard) }),
         ("Views/SportView.xaml", "Views/SportView.xaml.cs", new[] { typeof(SportViewModel), typeof(SportRow), typeof(SportChannelRow), typeof(GuideProgrammeRow), typeof(GuideViewModel) }),
         ("Views/GuideView.xaml", "Views/GuideView.xaml.cs", new[] { typeof(GuideViewModel), typeof(GuideChannelRow), typeof(GuideProgrammeRow), typeof(ScheduleDay), typeof(GuideGridRow), typeof(GuideBlock), typeof(GuideHourMark), typeof(GuideHitRow), typeof(ReminderRow) }),
     };

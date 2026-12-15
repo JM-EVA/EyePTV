@@ -251,7 +251,6 @@ public static class HomeTests
             using var env = Create();
             env.Home.Refresh();
             Assert.True(env.Home.Hero is null && !env.Home.HasContinue);
-            Assert.Equal(4, env.Home.Tiles.Count);
         });
 
         yield return T("verder kijken: een film openen start op de bewaarde plek", () =>

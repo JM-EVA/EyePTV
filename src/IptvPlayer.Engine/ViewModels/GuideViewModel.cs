@@ -104,12 +104,8 @@ public sealed partial class GuideViewModel : ObservableObject
     private readonly ReminderManager? _reminders;
 
     private IReadOnlyList<GuideChannelRow> _channelRows = Array.Empty<GuideChannelRow>();
-    private GuideChannelRow? _selectedChannel;
     private string _searchText = "";
     private bool _favoritesOnly;
-    private IReadOnlyList<ScheduleDay> _days = Array.Empty<ScheduleDay>();
-    private DateTime? _selectedDay;
-    private IReadOnlyList<GuideProgrammeRow> _programmes = Array.Empty<GuideProgrammeRow>();
     private string? _message;
 
     public GuideViewModel(Library library, EpgService epg, RecordingManager? recordings, ChannelsViewModel channels, Action showPlayer,
@@ -123,27 +119,10 @@ public sealed partial class GuideViewModel : ObservableObject
         _showPlayer = showPlayer;
         _utcNow = utcNow ?? (() => DateTime.UtcNow);
 
-        if (_recordings is not null) _recordings.Changed += RefreshRecordedFlags;
         if (_reminders is not null) _reminders.Changed += RefreshReminders;
     }
 
     public IReadOnlyList<GuideChannelRow> Channels { get => _channelRows; private set => Set(ref _channelRows, value); }
-
-    public GuideChannelRow? SelectedChannel
-    {
-        get => _selectedChannel;
-        set
-        {
-            if (value is null || ReferenceEquals(value, _selectedChannel)) return; // een ListBox stuurt null als zijn lijst wisselt
-            _selectedChannel = value;
-            _selectedDay = null;
-            Raise();
-            Raise(nameof(SelectedChannelName));
-            BuildDays();
-        }
-    }
-
-    public string SelectedChannelName => _selectedChannel?.Name ?? "";
 
     public string SearchText
     {
@@ -162,22 +141,6 @@ public sealed partial class GuideViewModel : ObservableObject
             if (Set(ref _favoritesOnly, value)) BuildChannels();
         }
     }
-
-    public IReadOnlyList<ScheduleDay> Days { get => _days; private set => Set(ref _days, value); }
-
-    public ScheduleDay? SelectedDay
-    {
-        get => _days.FirstOrDefault(d => d.Date == _selectedDay);
-        set
-        {
-            if (value is null || value.Date == _selectedDay) return;
-            _selectedDay = value.Date;
-            Raise();
-            BuildProgrammes();
-        }
-    }
-
-    public IReadOnlyList<GuideProgrammeRow> Programmes { get => _programmes; private set => Set(ref _programmes, value); }
 
     /// <summary>Melding bij de programma's ("Geen programma-informatie…", "Opname ingepland…").</summary>
     public string? Message
@@ -201,7 +164,6 @@ public sealed partial class GuideViewModel : ObservableObject
         BuildChannels();
         RefreshReminders();
         Search();
-        BuildDays();
     }
 
     private void BuildChannels()
@@ -219,123 +181,10 @@ public sealed partial class GuideViewModel : ObservableObject
         Channels = rows;
         BuildGrid();
         Raise(nameof(HasNoChannels));
-
-        // De keuze blijft staan (ook als de lijst opnieuw wordt opgebouwd); anders de eerste zender met gidsgegevens.
-        var keep = _selectedChannel is null ? null : rows.FirstOrDefault(r => r.Model.Id == _selectedChannel.Model.Id);
-        var target = keep ?? rows.FirstOrDefault(r => _epg.Data.Resolve(r.Model) is not null) ?? rows.FirstOrDefault();
-        if (target is not null && !ReferenceEquals(target, _selectedChannel))
-        {
-            _selectedChannel = target;
-            _selectedDay = keep is null ? null : _selectedDay;
-            Raise(nameof(SelectedChannel));
-            Raise(nameof(SelectedChannelName));
-        }
-        else if (target is null)
-        {
-            _selectedChannel = null;
-            Raise(nameof(SelectedChannel));
-            Raise(nameof(SelectedChannelName));
-        }
-    }
-
-    private void BuildDays()
-    {
-        if (_selectedChannel is null)
-        {
-            Days = Array.Empty<ScheduleDay>();
-            Programmes = Array.Empty<GuideProgrammeRow>();
-            Message = "Je lijst heeft nog geen zenders.";
-            return;
-        }
-
-        var ch = _selectedChannel.Model;
-        var now = _utcNow();
-        var today = now.ToLocalTime().Date;
-        var back = CatchupUrl.IsAvailable(ch) ? Math.Min(ch.CatchupDays, 14) : 0;
-        var from = new[] { now.AddDays(-back), today.ToUniversalTime() }.Min();
-        var all = _epg.Data.Schedule(ch, from, now.AddDays(3));
-
-        // Het programma dat nu loopt hoort bij vandaag, ook als het gisteravond begon.
-        DateTime DayOf(Programme p) => p.StartUtc <= now && p.StopUtc > now ? today : p.StartUtc.ToLocalTime().Date;
-        var dates = all.Select(DayOf).Distinct().OrderBy(d => d).ToList();
-
-        var days = dates.Select(d => new ScheduleDay(d, DayTitle(d, today))).ToList();
-        if (!days.SequenceEqual(_days)) Days = days;
-
-        _selectedDay = _selectedDay is { } s && dates.Contains(s) ? s : dates.Contains(today) ? today : dates.Cast<DateTime?>().FirstOrDefault();
-        Raise(nameof(SelectedDay));
-        BuildProgrammes();
-    }
-
-    private void BuildProgrammes()
-    {
-        if (_selectedChannel is null || _selectedDay is null)
-        {
-            Programmes = Array.Empty<GuideProgrammeRow>();
-            Message = _selectedChannel is null ? null : "Voor deze zender is geen programma-informatie (EPG) beschikbaar.";
-            return;
-        }
-
-        var ch = _selectedChannel.Model;
-        var now = _utcNow();
-        var today = now.ToLocalTime().Date;
-        var from = _selectedDay.Value.ToUniversalTime().AddHours(-6);
-        var to = _selectedDay.Value.AddDays(1).ToUniversalTime().AddHours(6);
-
-        DateTime DayOf(Programme p) => p.StartUtc <= now && p.StopUtc > now ? today : p.StartUtc.ToLocalTime().Date;
-        var rows = _epg.Data.Schedule(ch, from, to)
-            .Where(p => DayOf(p) == _selectedDay.Value)
-            .Select(p => new GuideProgrammeRow(p,
-                isNow: p.StartUtc <= now && p.StopUtc > now,
-                isPast: p.StopUtc <= now,
-                canReplay: CatchupUrl.CanReplay(ch, p, now),
-                canRecord: CanRecord(ch, p, now),
-                isRecorded: false,
-                Record, Replay, Watch))
-            .ToList();
-        foreach (var row in rows) row.SetRecording(_recordings?.ForProgramme(ch, row.Programme));
-
-        Programmes = rows;
-        Message = rows.Count == 0 ? "Geen programma's op deze dag." : null;
     }
 
     private bool CanRecord(PersonalChannel ch, Programme p, DateTime now) =>
         _recordings is not null &&
         Uri.TryCreate(ch.Url, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttp || u.Scheme == Uri.UriSchemeHttps) &&
         p.StopUtc + _recordings.After > now;
-
-    private static string DayTitle(DateTime day, DateTime today)
-    {
-        var diff = (day.Date - today.Date).Days;
-        return diff switch
-        {
-            0 => "Vandaag",
-            -1 => "Gisteren",
-            1 => "Morgen",
-            _ => day.ToString("ddd d MMM", new System.Globalization.CultureInfo("nl-NL"))
-        };
-    }
-
-    private void RefreshRecordedFlags()
-    {
-        if (_selectedChannel is null || _recordings is null) return;
-        foreach (var row in _programmes)
-            row.SetRecording(_recordings.ForProgramme(_selectedChannel.Model, row.Programme));
-    }
-
-    // ---- Acties ----
-
-    private void Record(GuideProgrammeRow row) { if (_selectedChannel is not null) RecordFor(_selectedChannel.Model, row); }
-
-    private void Replay(GuideProgrammeRow row) { if (_selectedChannel is not null) ReplayFor(_selectedChannel.Model, row); }
-
-    private void Watch(GuideProgrammeRow row) { if (_selectedChannel is not null) WatchFor(_selectedChannel.Model); }
-
-    /// <summary>Direct de zender die links staat live kijken.</summary>
-    public void WatchSelectedLive()
-    {
-        if (_selectedChannel is null) return;
-        _showPlayer();
-        _channels.WatchLive(_selectedChannel.Model);
-    }
 }
