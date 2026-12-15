@@ -244,7 +244,7 @@ public sealed class SourcesViewModel : ObservableObject
             StatusText = Describe(outcome.Catalog);
             if (SourceRow.IsInsecure(source))
                 StatusText += " Let op: deze bron gebruikt http; je inlog wordt onversleuteld over het netwerk gestuurd.";
-            OpenSelection(source, SelectionPurpose.InitialImport);
+            await OpenSelectionAsync(source, SelectionPurpose.InitialImport);
         }
         finally
         {
@@ -399,10 +399,10 @@ public sealed class SourcesViewModel : ObservableObject
             switch (outcome.Kind)
             {
                 case SyncOutcomeKind.InitialImport:
-                    OpenSelection(row.Source, SelectionPurpose.InitialImport);
+                    await OpenSelectionAsync(row.Source, SelectionPurpose.InitialImport);
                     break;
                 case SyncOutcomeKind.ReviewNeeded:
-                    OpenSelection(row.Source, SelectionPurpose.Review);
+                    await OpenSelectionAsync(row.Source, SelectionPurpose.Review);
                     break;
                 default:
                     StatusText = $"{row.Name} is up-to-date.";
@@ -427,20 +427,21 @@ public sealed class SourcesViewModel : ObservableObject
     {
         if (row.NeedsInitialSelection)
         {
-            if (_library.LoadCatalog(row.Source.Id) is null)
+            var catalog = await _library.LoadCatalogAsync(row.Source.Id);
+            if (catalog is null)
             {
                 await SyncOneAsync(row, interactive: true); // opent zelf de selectie
                 return;
             }
-            OpenSelection(row.Source, SelectionPurpose.InitialImport);
+            await OpenSelectionAsync(row.Source, SelectionPurpose.InitialImport, catalog);
         }
         else if (row.HasPending)
         {
-            OpenSelection(row.Source, SelectionPurpose.Review);
+            await OpenSelectionAsync(row.Source, SelectionPurpose.Review);
         }
         else
         {
-            OpenSelection(row.Source, SelectionPurpose.Browse);
+            await OpenSelectionAsync(row.Source, SelectionPurpose.Browse);
         }
     }
 
@@ -451,9 +452,10 @@ public sealed class SourcesViewModel : ObservableObject
         if (row is not null) await PrimaryActionAsync(row);
     }
 
-    public void OpenSelection(IptvSource source, SelectionPurpose purpose)
+    /// <param name="preloaded">Een al geladen catalogus; zonder wordt hij hier buiten de UI-thread geladen.</param>
+    public async Task OpenSelectionAsync(IptvSource source, SelectionPurpose purpose, Catalog? preloaded = null)
     {
-        var catalog = _library.LoadCatalog(source.Id);
+        var catalog = preloaded ?? await _library.LoadCatalogAsync(source.Id);
         if (catalog is null)
         {
             _dialogs.ShowError("Zenderlijst ontbreekt", "Werk de bron eerst bij.");
@@ -465,7 +467,7 @@ public sealed class SourcesViewModel : ObservableObject
         {
             case SelectionPurpose.Review:
             {
-                var diff = _library.PendingDiff(source.Id);
+                var diff = _library.PendingDiff(source.Id, catalog);
                 if (diff is null || !diff.NeedsReview)
                 {
                     StatusText = "Er zijn geen wijzigingen om te bekijken.";

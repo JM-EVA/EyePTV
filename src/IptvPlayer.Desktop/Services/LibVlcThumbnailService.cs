@@ -78,14 +78,21 @@ public sealed class LibVlcThumbnailService : IThumbnailService
         return path;
     }
 
+    private const long MaxFolderBytes = 100L * 1024 * 1024;
+
     /// <summary>Beelden blijven bewaard voor de volgende start; alleen wat een week niet is ververst (verwijderde zenders) gaat weg.</summary>
     private void Cleanup()
     {
         try
         {
             if (!Directory.Exists(_folder)) return;
-            foreach (var f in new DirectoryInfo(_folder).EnumerateFiles("*.jpg"))
-                if (f.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-7)) f.Delete();
+            var files = new DirectoryInfo(_folder).EnumerateFiles("*.jpg").ToList();
+            foreach (var f in files.Where(f => f.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-7))) f.Delete();
+
+            // Ook een grens in grootte: bij heel veel zenders gaan eerst de oudste beelden weg.
+            long total = 0;
+            foreach (var f in files.Where(f => f.Exists).OrderByDescending(f => f.LastWriteTimeUtc))
+                if ((total += f.Length) > MaxFolderBytes) f.Delete();
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

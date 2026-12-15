@@ -137,6 +137,9 @@ public sealed class Library
         return dto is null ? null : new Catalog(dto.Channels.Where(c => !AdultContent.IsAdult(c)).ToList(), dto.EpgUrl);
     }
 
+    /// <summary>Zoals <see cref="LoadCatalog"/>, maar buiten de UI-thread: een grote catalogus ontsleutelen en inlezen duurt seconden.</summary>
+    public Task<Catalog?> LoadCatalogAsync(string sourceId) => Task.Run(() => LoadCatalog(sourceId));
+
     private void SaveCatalog(string sourceId, Catalog catalog)
     {
         _store.Save(CatalogFile(sourceId), new CatalogDto { EpgUrl = catalog.EpgUrl, Channels = catalog.Channels.ToList() }, indented: false);
@@ -292,12 +295,13 @@ public sealed class Library
     }
 
     /// <summary>Wat er nog openstaat voor deze bron, op basis van de laatst opgehaalde lijst (ook na herstart).</summary>
-    public SyncDiff? PendingDiff(string sourceId)
+    public SyncDiff? PendingDiff(string sourceId) => PendingDiff(sourceId, LoadCatalog(sourceId));
+
+    /// <summary>Zelfde, met een al geladen catalogus (zodat een grote catalogus niet twee keer wordt ingelezen).</summary>
+    public SyncDiff? PendingDiff(string sourceId, Catalog? catalog)
     {
         var source = Sources.FirstOrDefault(s => s.Id == sourceId);
-        if (source is null || !source.InitialImportDone) return null;
-        var catalog = LoadCatalog(sourceId);
-        if (catalog is null) return null;
+        if (source is null || !source.InitialImportDone || catalog is null) return null;
         return SyncDiff.Compute(catalog.Channels, GetState(sourceId), PersonalOf(sourceId));
     }
 
