@@ -21,6 +21,9 @@ public sealed class AppSettings
     /// <summary>Op het beginscherm een beeld van de zender tonen in plaats van het logo (de app opent de zenders daarvoor even).</summary>
     public bool ChannelPreviews { get; set; } = true;
 
+    /// <summary>Nummer van de equalizer-voorinstelling van LibVLC; -1 = geen equalizer.</summary>
+    public int EqualizerPreset { get; set; } = -1;
+
 
     /// <summary>Map voor downloads van films en series; leeg = Video's\EyePTV\Downloads.</summary>
     public string DownloadFolder { get; set; } = "";

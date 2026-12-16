@@ -29,6 +29,19 @@
                 </StackPanel>
             </Border>
 
+            <!-- Geluid -->
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="20,16" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Geluid" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <TextBlock Text="Equalizer" Style="{StaticResource DimText}" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Equalizers}" DisplayMemberPath="Name"
+                              SelectedItem="{Binding SelectedEqualizer, Mode=TwoWay}"
+                              HorizontalAlignment="Left" MinWidth="260" AutomationProperties.Name="Equalizer"/>
+                    <TextBlock Style="{StaticResource DimText}" TextWrapping="Wrap" TextTrimming="None" FontSize="12" Margin="0,8,0,0"
+                               Text="Werkt direct, ook op wat nu speelt. Klinkt het vervormd of fluit het, kies dan Uit."/>
+                </StackPanel>
+            </Border>
+
             <!-- Afspelen -->
             <Border Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="20,16" Margin="0,0,0,16">
                 <StackPanel>

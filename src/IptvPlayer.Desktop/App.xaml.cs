@@ -47,7 +47,11 @@ public partial class App : Application
 
             Player = new LibVlcPlayerService();
             var thumbnails = new LibVlcThumbnailService(Player.LibVlc, LibVlcThumbnailService.DefaultFolder);
-            var vm = new MainViewModel(library, new CatalogService(http), epg, Player, new WpfDialogService(), thumbnails: thumbnails);
+            var settings = new SettingsStore(store);
+            var player = Player;
+            player.SetEqualizer(settings.Current.EqualizerPreset);
+            settings.Changed += () => player.SetEqualizer(settings.Current.EqualizerPreset);
+            var vm = new MainViewModel(library, new CatalogService(http), epg, Player, new WpfDialogService(), settings: settings, thumbnails: thumbnails);
 
             var window = new Desktop.MainWindow(vm);
             MainWindow = window;

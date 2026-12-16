@@ -79,6 +79,19 @@ public static class SubtitleTests
             Assert.Equal("de", vm.SelectedSubtitleLanguage.Code);
         });
 
+        yield return T("instellingen: equalizer staat standaard uit en wordt bewaard", () =>
+        {
+            using var tmp = new TempStore();
+            var store = new SettingsStore(tmp.Store);
+            var vm = new SettingsViewModel(store);
+            Assert.Equal(-1, vm.SelectedEqualizer.Preset, "standaard uit");
+            var changed = 0;
+            store.Changed += () => changed++;
+            vm.SelectedEqualizer = vm.Equalizers.First(o => o.Name == "Rock");
+            Assert.Equal(1, changed, "de speler hoort het direct");
+            Assert.Equal(13, new SettingsStore(new AppStore(tmp.Store.Root)).Current.EqualizerPreset);
+        });
+
         // ---------- Sporen in de video ----------
 
         yield return T("sporen: audio en ondertitels worden gescand en samengevat", () =>

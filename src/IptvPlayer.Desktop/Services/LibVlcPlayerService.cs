@@ -33,7 +33,7 @@ public sealed class LibVlcPlayerService : IPlayerService, IDisposable
         // - WaveOut als geluidsuitvoer: de standaard (WASAPI) en DirectSound klonken vervormd of haperden bij het laden;
         // - 3 seconden buffer vangt hakkelende aanvoer op;
         // - http-reconnect: kapt de provider een stream plotseling af, dan pakt LibVLC hem zelf weer op.
-        // Geen eigen geluidsfilters of equalizer: die gaven een fluitend, vervormd geluid.
+        // Equalizer staat standaard uit (eerder gaf een filter een fluitend, vervormd geluid); zie SetEqualizer.
         // - avcodec-hw=any: videobeeld laten decoderen door de videokaart (DXVA2/D3D11VA) waar dat kan; anders software. Expliciet gezet zodat dit niet van een standaardwaarde afhangt.
         // - audio-desync: WaveOut loopt een kwart seconde achter het beeld aan; een negatieve waarde laat het geluid eerder klinken.
         _libVlc = new LibVLC("--aout=waveout", "--audio-desync=-250", "--network-caching=3000", "--http-reconnect", "--no-lua", "--avcodec-hw=any");
@@ -107,6 +107,18 @@ public sealed class LibVlcPlayerService : IPlayerService, IDisposable
     public long LengthMs => Math.Max(0, MediaPlayer.Length);
 
     public bool IsSeekable => MediaPlayer.IsSeekable;
+
+    /// <summary>Voorinstelling van LibVLC (-1 = uit). Geldt ook voor wat nu speelt.</summary>
+    public void SetEqualizer(int preset)
+    {
+        if (preset < 0) { MediaPlayer.UnsetEqualizer(); return; }
+        using var eq = new Equalizer((uint)preset);
+        // 12 dB voorversterking is bij LibVLC "gelijk volume"; wat de banden versterken halen we eraf, anders vervormt het.
+        var boost = 0f;
+        for (uint band = 0; band < eq.BandCount; band++) boost = Math.Max(boost, eq.Amp(band));
+        eq.SetPreamp(Math.Min(eq.Preamp, 12f - boost));
+        MediaPlayer.SetEqualizer(eq);
+    }
 
     public void Play(string url, string title, long startMs = 0)
     {

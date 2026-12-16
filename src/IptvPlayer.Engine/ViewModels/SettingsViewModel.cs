@@ -7,6 +7,12 @@ public sealed record LanguageOption(string Code, string Name)
     public override string ToString() => Name;
 }
 
+/// <summary>Een equalizer in de keuzelijst. Preset is het nummer van de voorinstelling in LibVLC; -1 = uit.</summary>
+public sealed record EqualizerOption(int Preset, string Name)
+{
+    public override string ToString() => Name;
+}
+
 /// <summary>Het tabblad Instellingen. Elke wijziging wordt direct bewaard.</summary>
 public sealed class SettingsViewModel : ObservableObject
 {
@@ -70,6 +76,24 @@ public sealed class SettingsViewModel : ObservableObject
         {
             if (_store.Current.ChannelPreviews == value) return;
             _store.Current.ChannelPreviews = value;
+            Saved();
+            Raise();
+        }
+    }
+
+    public IReadOnlyList<EqualizerOption> Equalizers { get; } = new EqualizerOption[]
+    {
+        new(-1, "Uit"), new(4, "Meer bas"), new(5, "Meer bas en hoog"), new(7, "Koptelefoon"),
+        new(9, "Live"), new(11, "Pop"), new(13, "Rock"), new(15, "Zacht"),
+    };
+
+    public EqualizerOption SelectedEqualizer
+    {
+        get => Equalizers.FirstOrDefault(o => o.Preset == _store.Current.EqualizerPreset) ?? Equalizers[0];
+        set
+        {
+            if (value is null || value.Preset == _store.Current.EqualizerPreset) return;
+            _store.Current.EqualizerPreset = value.Preset;
             Saved();
             Raise();
         }
