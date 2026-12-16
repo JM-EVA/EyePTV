@@ -11,7 +11,26 @@ public partial class ChannelsView : UserControl
     private ChannelsViewModel? _subscribedTo;
     private FrameworkElement? _miniOverlay;
 
-    public ChannelsView() => InitializeComponent();
+    public ChannelsView()
+    {
+        InitializeComponent();
+        SizeChanged += (_, e) => Fit(e.NewSize.Width, e.NewSize.Height);
+    }
+
+    /// <summary>Kleiner venster: smallere lijst, kleinere bediening en de gids smaller of weg, zodat de speler ruimte houdt.</summary>
+    private void Fit(double width, double height)
+    {
+        var side = width < 1300 ? 290 : 340;
+        if (SidePanel.Width != side)
+        {
+            SidePanel.Width = side;
+            ChannelList.Items.Refresh(); // anders houden de rijen hun oude breedte
+        }
+        InfoPanel.Height = height < 800 ? 170 : 240;
+        var player = width - SidePanel.Width - 30;
+        SchedulePanel.MaxWidth = player < 800 ? 0 : Math.Min(452, player * 0.42);
+        ControlsScale.ScaleX = ControlsScale.ScaleY = player < 800 ? 1 : 1.25;
+    }
 
     private ChannelsViewModel? Vm => DataContext as ChannelsViewModel;
 

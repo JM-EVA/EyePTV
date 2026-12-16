@@ -101,7 +101,8 @@
         </Grid.ColumnDefinitions>
 
         <!-- Zijbalk: persoonlijke lijst -->
-        <Border Grid.Column="0" Width="340" Background="{StaticResource PanelBrush}"
+        <Border x:Name="SidePanel" Grid.Column="0" Width="340" Margin="10,8,8,12" CornerRadius="16" Background="{StaticResource GlassBrush}"
+                BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1"
                 Visibility="{Binding ShowSidePanels, Converter={StaticResource BoolToVis}}">
             <Grid Margin="12">
                 <Grid.RowDefinitions>
@@ -110,11 +111,9 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Zoeken, soort en groep (verborgen zolang je de afleveringen van een serie bekijkt) -->
+                <!-- Filters (verborgen zolang je de afleveringen van een serie bekijkt); zoeken doe je in het menu links -->
                 <StackPanel Grid.Row="0" Visibility="{Binding ShowList, Converter={StaticResource BoolToVis}}">
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=250}"
-                             ToolTip="Zoek in je lijst"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <ToggleButton Style="{StaticResource StarToggle}" IsChecked="{Binding FavoritesOnly}"
                                       ToolTip="Alleen favorieten tonen" AutomationProperties.Name="Alleen favorieten tonen"/>
                         <TextBlock Text="Alleen favorieten" VerticalAlignment="Center" Margin="4,0,0,0"
@@ -362,14 +361,8 @@
             <!-- Startscherm: wat je ziet zolang er niets speelt. De videospeler (een eigen Windows-venster) wordt dan verborgen,
                  anders staat er een zwart of wit vlak in beeld. -->
             <Grid Grid.Row="0" Visibility="{Binding ShowCover, Converter={StaticResource BoolToVis}}">
-                <Grid.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#151515" Offset="0"/>
-                        <GradientStop Color="#0D0F13" Offset="0.6"/>
-                        <GradientStop Color="#171214" Offset="1"/>
-                    </LinearGradientBrush>
-                </Grid.Background>
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
+                <Viewbox StretchDirection="DownOnly" Margin="12">
+                <StackPanel Width="440">
                     <Image Source="{StaticResource LogoImage}" Width="96" Height="96" HorizontalAlignment="Center"/>
                     <TextBlock Text="EyePTV" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,24,0,8"/>
 
@@ -394,6 +387,7 @@
                                    TextWrapping="Wrap" TextTrimming="None" TextAlignment="Center" FontSize="14"/>
                     </StackPanel>
                 </StackPanel>
+                </Viewbox>
             </Grid>
 
             <vlc:VideoView x:Name="VideoView" Grid.Row="0" Background="Black">
@@ -409,7 +403,10 @@
             </vlc:VideoView>
 
             <!-- Onderkant: links de bediening en programma-informatie, rechts de tv-gids over de volle hoogte daarvan -->
-            <Grid Grid.Row="1">
+            <Border Grid.Row="1" Margin="0,0,12,12" CornerRadius="16" Background="{StaticResource GlassBrush}"
+                    BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1"
+                    Visibility="{Binding ShowChrome, Converter={StaticResource BoolToVis}}">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -417,7 +414,7 @@
 
                 <StackPanel x:Name="BottomLeft" VerticalAlignment="Top">
                     <!-- Bediening -->
-                    <Border Background="{StaticResource PanelBrush}" Padding="16,12,16,8"
+                    <Border Padding="16,12,16,8"
                             Visibility="{Binding ShowChrome, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <!-- Audiosporen en ondertitels: alleen bij films en afleveringen -->
@@ -484,7 +481,7 @@
                                 <!-- Alles in de rij evenredig groter -->
                                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,16,0">
                                     <StackPanel.LayoutTransform>
-                                        <ScaleTransform ScaleX="1.25" ScaleY="1.25"/>
+                                        <ScaleTransform x:Name="ControlsScale" ScaleX="1.25" ScaleY="1.25"/>
                                     </StackPanel.LayoutTransform>
                                     <StackPanel Orientation="Horizontal" Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0">
                                     <Button Style="{StaticResource RecordButton}" Padding="16,4" Click="RecordMenuButton_Click"
@@ -552,7 +549,7 @@
                     </Border>
 
                     <!-- Programma-informatie -->
-                    <Border Background="{StaticResource PanelBrush}" Padding="16,8,16,12" Height="240"
+                    <Border x:Name="InfoPanel" Padding="16,8,16,12" Height="240"
                             Visibility="{Binding ShowSidePanels, Converter={StaticResource BoolToVis}}">
                         <Grid>
                             <StackPanel>
@@ -586,7 +583,7 @@
                 </StackPanel>
 
                 <!-- De hoogte volgt de linkerkant: de lijst zelf mag de onderkant niet hoger maken -->
-                <Border Grid.Column="1" Width="452" Padding="16,12,16,12" Background="{StaticResource PanelBrush}" VerticalAlignment="Top"
+                <Border x:Name="SchedulePanel" Grid.Column="1" Width="452" Padding="16,12,16,12" VerticalAlignment="Top"
                         Height="{Binding ElementName=BottomLeft, Path=ActualHeight}"
                         Visibility="{Binding ShowSidePanels, Converter={StaticResource BoolToVis}}">
                         <Grid>
@@ -674,6 +671,7 @@
                         </Grid>
                 </Border>
             </Grid>
+            </Border>
         </Grid>
 
         <!-- Bladerscherm van Films en Series (alleen zolang er niets speelt): posters op naam; de groepen staan links -->

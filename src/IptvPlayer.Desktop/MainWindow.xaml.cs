@@ -27,6 +27,14 @@ public partial class MainWindow : Window
         vm.PropertyChanged += OnViewModelPropertyChanged;
         vm.ReminderRaised += FlashTaskbar;
 
+        // Laag venster: het menu compacter, zodat de groepen eronder zichtbaar blijven.
+        SizeChanged += (_, e) =>
+        {
+            var scale = Math.Clamp(e.NewSize.Height / 1000, 0.75, 1);
+            NavTop.LayoutTransform = new System.Windows.Media.ScaleTransform(scale, scale);
+            NavKeys.Visibility = e.NewSize.Height < 900 ? Visibility.Collapsed : Visibility.Visible;
+        };
+
         // Minimaliseren terwijl er iets speelt: het venster wordt het zwevende venster (zonder de speler te herstarten).
         StateChanged += (_, _) =>
         {
